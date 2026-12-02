@@ -1,0 +1,1 @@
+{"version":3,"file":"tipification.schema.js","sourceRoot":"","sources":["../../schemas/tipification.schema.ts"],"names":[],"mappings":"AAAA,OAAO,EAAE,CAAC,EAAE,MAAM,KAAK,CAAC;AACxB,OAAO,EAAE,SAAS,EAAE,cAAc,EAAE,MAAM,iBAAiB,CAAC;AAE5D,iDAAiD;AACjD,MAAM,CAAC,MAAM,mBAAmB,GAAG,CAAC,CAAC,MAAM,CAAC;IAC1C,MAAM,EAAE,cAAc,CAAC,GAAG,CAAC;IAC3B,QAAQ,EAAE,SAAS;CACpB,CAAC,CAAC"}

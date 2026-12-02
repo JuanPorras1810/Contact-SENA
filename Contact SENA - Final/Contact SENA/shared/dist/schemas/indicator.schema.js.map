@@ -1,0 +1,1 @@
+{"version":3,"file":"indicator.schema.js","sourceRoot":"","sources":["../../schemas/indicator.schema.ts"],"names":[],"mappings":"AAAA,OAAO,EAAE,CAAC,EAAE,MAAM,KAAK,CAAC;AACxB,OAAO,EAAE,YAAY,EAAE,MAAM,iBAAiB,CAAC;AAE/C,oCAAoC;AACpC,MAAM,CAAC,MAAM,wBAAwB,GAAG,CAAC,CAAC,MAAM,CAAC;IAC/C,MAAM,EAAE,YAAY,CAAC,QAAQ,EAAE;IAC/B,GAAG,EAAE,YAAY,CAAC,QAAQ,EAAE;CAC7B,CAAC,CAAC"}

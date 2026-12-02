@@ -1,0 +1,652 @@
+/* Estilos específicos de páginas y secciones */
+
+/* Tabla de tipificaciones a todo el ancho, con columnas proporcionadas */
+.tabla-tipificaciones .data-table {
+  width: 100%;
+  table-layout: fixed;
+}
+
+/* Ancho de la columna Código */
+.tabla-tipificaciones .data-table .tipificaciones__codigo {
+  width: 12%;
+}
+
+/* Ancho de la columna Tipificación */
+.tabla-tipificaciones .data-table .tipificaciones__nombre {
+  width: 33%;
+}
+
+/* Ancho de la columna Estado */
+.tabla-tipificaciones .data-table .tipificaciones__estado {
+  width: 24%;
+}
+
+/* Ancho y alineación de la columna Usos */
+.tabla-tipificaciones .data-table .tipificaciones__usos {
+  width: 19%;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Ancho y alineación de la columna Acciones */
+.tabla-tipificaciones .data-table .tipificaciones__acciones {
+  width: 12%;
+  text-align: center;
+}
+
+/* Rejilla de métricas del panel */
+.metric-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 20px;
+}
+
+.metric-grid--three {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+/* Métricas de indicadores con los degradados originales */
+.metric-grid--three .metric {
+  min-height: 96px;
+  border: 0;
+  color: #ffffff;
+  box-shadow: 0 5px 12px rgba(15, 23, 42, 0.12);
+}
+
+.metric-grid--three .metric:nth-child(1) {
+  background: linear-gradient(135deg, #2158e8, #1b43bd);
+}
+
+.metric-grid--three .metric:nth-child(2) {
+  background: linear-gradient(135deg, #05805e, #00694d);
+}
+
+.metric-grid--three .metric:nth-child(3) {
+  background: linear-gradient(135deg, #d96d00, #a84b00);
+}
+
+.metric-grid--three .metric__label {
+  max-width: 100%;
+  color: rgba(255, 255, 255, 0.92);
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.metric-grid--three .metric__value {
+  margin-top: 8px;
+  color: #ffffff;
+  font-size: 24px;
+}
+
+/* Tarjeta de métrica con icono a la izquierda */
+.metric {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 86px;
+  padding: 18px 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: #ffffff;
+  box-shadow: var(--shadow-card);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.metric:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05);
+}
+
+/* Icono de la métrica */
+.metric__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  flex: 0 0 46px;
+  border-radius: 13px;
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+.metric__icon svg {
+  width: 23px;
+  height: 23px;
+}
+
+.metric__icon--tag {
+  background: #fff4e6;
+  color: #ff9800;
+}
+
+.metric__icon--chart {
+  background: #f5f3ff;
+  color: #8b5cf6;
+}
+
+/* Etiqueta de la métrica */
+.metric__label {
+  color: #64748b;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+}
+
+/* Valor principal de la métrica */
+.metric__value {
+  margin-top: 2px;
+  color: var(--ink);
+  font-size: 26px;
+  font-weight: 800;
+  line-height: 1.15;
+}
+
+/* Distribución de tablas del panel en dos columnas */
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  align-items: start;
+}
+
+/* Encabezado de la ficha del agente con foto centrada */
+.advisor-profile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 22px;
+  text-align: center;
+}
+
+/* Marco circular para la foto o iniciales del agente */
+.advisor-profile__photo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 112px;
+  height: 112px;
+  overflow: hidden;
+  border: 3px solid var(--primary-border);
+  border-radius: 50%;
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-size: 30px;
+  font-weight: 700;
+}
+
+/* Foto de perfil ajustada al marco circular */
+.advisor-profile__photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Nombre y documento del encabezado de perfil */
+.advisor-profile__heading h3 {
+  color: var(--ink-strong);
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.advisor-profile__heading p {
+  color: var(--muted-soft);
+  font-size: 13px;
+}
+
+/* Bloque de información del cliente similar a la ficha original */
+.detail-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 48px;
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface-alt);
+}
+
+/* Centra la ficha del agente y ajusta sus columnas al ancho real del contenido */
+.detail-grid.advisor-detail-grid {
+  width: fit-content;
+  max-width: 100%;
+  grid-template-columns: max-content max-content;
+  margin-inline: auto;
+}
+
+/* Centra la ficha completa del contacto y mantiene columnas legibles */
+.detail-grid.contact-detail-grid {
+  width: min(100%, 680px);
+  margin-inline: auto;
+}
+
+/* Acciones de Contactos debajo del encabezado */
+.contact-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+/* Mantiene Nuevo contacto alineado al extremo derecho */
+.contact-actions__new {
+  margin-left: auto;
+}
+
+.detail-label {
+  display: block;
+  margin-bottom: 4px;
+  color: #8a99ad;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+.detail-grid p {
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 700;
+  word-break: break-word;
+}
+
+/* Enlace de acción azul */
+.link {
+  color: var(--primary);
+  font-weight: 600;
+}
+
+/* Avisos de casos listos para rellamar */
+.notification-bar {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.notification-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: #ffffff;
+  box-shadow: var(--shadow-card);
+}
+
+.notification-panel__title {
+  color: #64748b;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+.notification-panel__empty {
+  color: var(--muted-soft);
+  font-size: 13px;
+}
+
+.notification-item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface-alt);
+  text-align: left;
+}
+
+.notification-item:hover {
+  border-color: var(--primary-border);
+  background: var(--primary-soft);
+}
+
+.notification-item span {
+  color: var(--muted-soft);
+  font-size: 12px;
+}
+
+/* Simulador de llamada del agente */
+.pdf-link {
+  align-self: flex-start;
+  text-decoration: none;
+}
+
+.call-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid rgba(120, 150, 190, 0.2);
+  border-radius: 10px;
+  background: var(--surface-alt);
+}
+
+.call-phones {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.call-phone {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #ffffff;
+}
+
+.call-phone--active {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+  box-shadow: inset 0 0 0 1px var(--primary);
+}
+
+.call-phone:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.call-phone__label {
+  color: var(--muted-soft);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+}
+
+.call-phone__number {
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+/* Acciones y estado del simulador */
+.call-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.call-status {
+  color: var(--muted-soft);
+  font-size: 12px;
+}
+
+.call-timer {
+  margin-left: auto;
+  color: var(--ink);
+  font-size: 18px;
+  letter-spacing: 0.4px;
+}
+
+/* Botón de descarga del reporte ejecutivo */
+.panel-download {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  align-self: flex-start;
+  padding: 10px 20px;
+  border: 0;
+  border-radius: 8px;
+  background: #28a745;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.2s;
+}
+
+.panel-download svg {
+  width: 16px;
+  height: 16px;
+}
+
+.panel-download:hover {
+  background: #218838;
+  transform: translateY(-1px);
+}
+
+/* Rejilla de tarjetas seleccionables del panel */
+.panel-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+/* Tarjeta clicable de sección */
+.panel-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: #ffffff;
+  box-shadow: var(--shadow-card);
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.panel-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05);
+}
+
+.panel-card__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+}
+
+.panel-card__title {
+  color: #64748b;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+}
+
+.panel-card__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  flex: 0 0 38px;
+  border-radius: 9px;
+}
+
+.panel-card__icon svg {
+  width: 20px;
+  height: 20px;
+}
+
+.panel-card__icon--blue {
+  background: #eff6ff;
+  color: #1e69ff;
+}
+
+.panel-card__icon--amber {
+  background: #fffbeb;
+  color: #ff9800;
+}
+
+.panel-card__icon--purple {
+  background: #f5f3ff;
+  color: #8b5cf6;
+}
+
+.panel-card__value {
+  color: var(--ink);
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.panel-card__value strong {
+  font-weight: 800;
+}
+
+.panel-card__link {
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.panel-card__link--blue {
+  color: #0052cc;
+}
+
+.panel-card__link--amber {
+  color: #d97706;
+}
+
+.panel-card__link--purple {
+  color: #1c0d61;
+}
+
+/* Resaltado de la tarjeta activa por tono */
+.panel-card--blue.panel-card--active {
+  background: #e6efff;
+  box-shadow: var(--shadow-card), inset 0 0 0 2px #1e69ff;
+}
+
+.panel-card--amber.panel-card--active {
+  background: #fff4e0;
+  box-shadow: var(--shadow-card), inset 0 0 0 2px #ff9800;
+}
+
+.panel-card--purple.panel-card--active {
+  background: #f3e8ff;
+  box-shadow: var(--shadow-card), inset 0 0 0 2px #8b5cf6;
+}
+
+/* Contenedor de la tabla visible con su cabecera */
+.panel-section {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: #ffffff;
+  box-shadow: var(--shadow-card);
+}
+
+.panel-section__header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 20px 24px;
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.panel-section__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  border-radius: 12px;
+}
+
+.panel-section__icon svg {
+  width: 22px;
+  height: 22px;
+}
+
+.panel-section__icon--blue {
+  background: #eff6ff;
+  color: #1e69ff;
+}
+
+.panel-section__icon--amber {
+  background: #fffbeb;
+  color: #ff9800;
+}
+
+.panel-section__icon--purple {
+  background: #f5f3ff;
+  color: #8b5cf6;
+}
+
+.panel-section__title {
+  color: #172236;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.panel-section__description {
+  margin-top: 2px;
+  color: var(--muted-soft);
+  font-size: 12.5px;
+}
+
+/* Adaptación de paneles en pantallas medianas */
+@media (max-width: 1100px) {
+  .metric-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .panel-cards {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 720px) {
+  /* Conserva legibles las cinco columnas y desplaza solo la tabla en móvil */
+  .tabla-tipificaciones .data-table {
+    min-width: 640px;
+  }
+
+  .metric-grid,
+  .metric-grid--three {
+    grid-template-columns: 1fr;
+  }
+
+  .detail-grid {
+    grid-template-columns: 1fr;
+  }
+
+  /* Permite que las acciones de contactos se distribuyan en varias filas */
+  .contact-actions {
+    flex-wrap: wrap;
+  }
+
+  /* Mantiene Nuevo contacto al extremo derecho también en móvil */
+  .contact-actions__new {
+    margin-left: auto;
+  }
+
+  /* En móvil apila los datos del agente y ocupa el ancho disponible */
+  .detail-grid.advisor-detail-grid {
+    width: 100%;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .call-phones {
+    grid-template-columns: 1fr;
+  }
+
+  .call-timer {
+    margin-left: 0;
+  }
+
+  .panel-download {
+    width: 100%;
+    justify-content: center;
+  }
+}
