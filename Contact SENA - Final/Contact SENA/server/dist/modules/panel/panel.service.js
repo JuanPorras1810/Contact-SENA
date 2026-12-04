@@ -1,12 +1,22 @@
 import { consultarFilas } from "../../config/database";
+import { listarPausasAgentes } from "../auth/auth.service";
 // Obtiene los datos consolidados del panel supervisor
 export const obtenerDatosPanel = async () => {
-    const conectados = await consultarFilas(`SELECT a.idAge AS id, a.nomAge AS nombre, r.fecHoraIniRegAge AS iniciadoEn
-     FROM registroAgente r INNER JOIN agente a ON a.idAge = r.idAgeRegAge
-     WHERE r.fecHoraCieRegAge IS NULL ORDER BY r.fecHoraIniRegAge`);
+    const filasAgentes = await consultarFilas(`SELECT a.idAge AS id, a.nomAge AS nombre, a.fotAge AS foto, a.fotPosAge AS fotoPosicion,
+            r.fecHoraIniRegAge AS iniciadoEn, COALESCE(r.tiempoPausaRegAge, '00:00:00') AS tiempoPausa
+     FROM agente a
+     LEFT JOIN registroAgente r ON r.idAgeRegAge = a.idAge AND r.fecHoraCieRegAge IS NULL
+     ORDER BY r.fecHoraIniRegAge IS NULL, r.fecHoraIniRegAge, a.nomAge`);
+    // Cruza las pausas activas en memoria con cada agente
+    const pausas = new Map(listarPausasAgentes().map((pausa) => [pausa.id, pausa.iniciadoEn]));
+    const agentes = filasAgentes.map((fila) => {
+        const pausaIniciadaEn = pausas.get(fila.id) ?? null;
+        const estado = !fila.iniciadoEn ? "Desconectado" : pausaIniciadaEn ? "En pausa" : "En línea";
+        return { ...fila, pausado: Boolean(pausaIniciadaEn), pausaIniciadaEn, estado };
+    });
     // Consulta los casos abiertos del panel
     const casos = await consultarFilas(`SELECT c.codCas AS id, c.fecIniCas AS creadoEn, i.codInt AS idInteraccion,
-            a.nomAge AS agente, a.idAge AS documentoAgente, cl.conCli AS idCliente,
+            a.nomAge AS agente, a.idAge AS documentoAgente, a.fotAge AS fotoAgente, cl.conCli AS idCliente,
             cl.nomCli AS nombreCliente, t.nomTip AS tipificacion
      FROM caso c
      INNER JOIN interaccion i ON i.codInt = c.codIntCas
@@ -18,7 +28,8 @@ export const obtenerDatosPanel = async () => {
      WHERE c.cerCas = FALSE AND e.nomEstCas IN ('En proceso', 'Sin gestión')
      ORDER BY c.fecSegCas ASC, c.codCas DESC`);
     // Consulta la actividad del día
-    const actividades = await consultarFilas(`SELECT i.codInt AS id, a.nomAge AS agente, cl.conCli AS idCliente, cl.nomCli AS nombreCliente,
+    const actividades = await consultarFilas(`SELECT i.codInt AS id, a.nomAge AS agente, a.idAge AS documentoAgente, a.fotAge AS fotoAgente,
+            cl.conCli AS idCliente, cl.nomCli AS nombreCliente,
             ca.nomCam AS campana, t.nomTip AS tipificacion
      FROM interaccion i
      INNER JOIN baseDatosAsesor ba ON ba.conAse = i.conAseInt
@@ -30,21 +41,27 @@ export const obtenerDatosPanel = async () => {
     // Cuenta los asesores registrados
     const totales = await consultarFilas("SELECT COUNT(*) AS totalAgentes FROM agente");
     return {
-        conectados,
+        agentes,
         casos,
         actividades,
         metricas: {
             totalAgentes: Number(totales[0]?.totalAgentes ?? 0),
-            agentesConectados: conectados.length,
+            agentesConectados: agentes.filter((fila) => fila.estado !== "Desconectado").length,
             casosAbiertos: casos.length,
             actividadesHoy: actividades.length,
         },
     };
 };
+// Lista las sesiones del día de un agente
+export const listarSesionesAgentePanel = async (idAgente) => consultarFilas(`SELECT codRegAge AS codigo, fecHoraIniRegAge AS iniciadoEn, fecHoraCieRegAge AS finalizadoEn,
+            tieTotRegAge AS tiempoTotal, tiempoPausaRegAge AS tiempoPausa
+     FROM registroAgente
+     WHERE idAgeRegAge = ? AND DATE(fecHoraIniRegAge) = CURDATE()
+     ORDER BY fecHoraIniRegAge DESC`, [idAgente]);
 // Obtiene la trazabilidad de un caso desde el panel
 export const obtenerTrazabilidadCasoPanel = async (idCaso) => consultarFilas(`SELECT i.codInt AS id, i.fecInt AS fecha, i.horIniInt AS horaInicio, i.horFinInt AS horaFin,
             i.tieProInt AS duracion, i.obsInt AS observacion, t.nomTip AS tipificacion,
-            e.nomEstCas AS estado, a.nomAge AS agente, a.idAge AS documentoAgente
+            e.nomEstCas AS estado, a.nomAge AS agente, a.idAge AS documentoAgente, a.fotAge AS fotoAgente
      FROM caso cs
      INNER JOIN interaccion origen ON origen.codInt = cs.codIntCas
      INNER JOIN interaccion i ON i.conCliInt = origen.conCliInt AND i.codInt >= origen.codInt

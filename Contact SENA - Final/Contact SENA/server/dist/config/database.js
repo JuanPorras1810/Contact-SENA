@@ -1,5 +1,8 @@
 import mysql, {} from "mysql2/promise";
 import { env } from "./env";
+// Permite recuperar la clave RSA solo para conexiones locales de desarrollo
+const permitirClavePublicaLocal = env.entornoEjecucion === "development" &&
+    ["localhost", "127.0.0.1", "::1"].includes(env.db.servidor.trim().toLowerCase());
 // Pool de conexiones MySQL reutilizable
 export const grupoConexiones = mysql.createPool({
     host: env.db.servidor,
@@ -7,6 +10,8 @@ export const grupoConexiones = mysql.createPool({
     database: env.db.baseDatos,
     user: env.db.usuario,
     password: env.db.contrasena,
+    // Mantiene bloqueada la recuperación de clave en producción y hosts remotos
+    allowPublicKeyRetrieval: permitirClavePublicaLocal,
     waitForConnections: true,
     connectionLimit: 10,
     queueLimit: 0,
@@ -168,6 +173,15 @@ export const asegurarEsquemaOperativo = async () => {
     }
     if ((await columnasTabla("campana")).has("estadocam"))
         await grupoConexiones.query("ALTER TABLE campana DROP COLUMN estadoCam");
+    // Asegura la columna de encuadre de la foto en supervisor y agente
+    for (const [tabla, columnaPosicion] of [["supervisor", "fotPosSup"], ["agente", "fotPosAge"]]) {
+        if (!(await columnasTabla(tabla)).has(columnaPosicion.toLowerCase())) {
+            await grupoConexiones.query(`ALTER TABLE ${tabla} ADD COLUMN ${columnaPosicion} VARCHAR(40) NULL`);
+        }
+        else {
+            await grupoConexiones.query(`ALTER TABLE ${tabla} MODIFY COLUMN ${columnaPosicion} VARCHAR(40) NULL`);
+        }
+    }
     await grupoConexiones.query("ALTER TABLE baseDatosCliente MODIFY COLUMN idCli varchar(11) NULL");
     await grupoConexiones.query("ALTER TABLE baseDatosCliente MODIFY COLUMN idTipDoCli int NULL");
     // Elimina índices únicos duplicados de documentos

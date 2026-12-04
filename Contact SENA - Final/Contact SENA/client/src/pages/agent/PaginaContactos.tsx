@@ -17,6 +17,7 @@ import { CampoSeleccion, CampoTexto, CampoAreaTexto } from "../../components/ui/
 import { Modal } from "../../components/ui/Modal";
 import { EncabezadoPagina } from "../../components/ui/EncabezadoPagina";
 import { IndicadorCarga } from "../../components/ui/IndicadorCarga";
+import { IdentidadAgente } from "../../components/ui/IdentidadAgente";
 import { api } from "../../lib/api";
 import { formatearFecha, formatearFechaHora, formatearDuracion, formatearSegundos, tonoEstado, hoy } from "../../lib/formato";
 import { mensajeError, validar } from "../../lib/validacion";
@@ -836,7 +837,7 @@ export function PaginaContactos() {
             { clave: "type", encabezado: "Tipificación", renderizar: (fila) => fila.tipificacion },
             { clave: "status", encabezado: "Estado", renderizar: (fila) => <Insignia tono={tonoEstado(fila.estado)}>{fila.estado}</Insignia> },
             { clave: "observation", encabezado: "Observación", renderizar: (fila) => fila.observacion },
-            { clave: "agent", encabezado: "Agente", renderizar: (fila) => fila.agente },
+            { clave: "agent", encabezado: "Agente", renderizar: (fila) => <IdentidadAgente nombre={fila.agente} documento={fila.documentoAgente} foto={fila.fotoAgente} /> },
           ]}
         />
       </Modal>

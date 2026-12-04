@@ -51,9 +51,9 @@ export function CampoTexto({
 }: {
   etiqueta: string;
   id: string;
-  error?: string;
-  ayuda?: string;
-  className?: string;
+  error?: string | undefined;
+  ayuda?: string | undefined;
+  className?: string | undefined;
   valor?: ValorCampo;
   marcador?: string;
   obligatorio?: boolean;
@@ -90,9 +90,9 @@ export function CampoAreaTexto({
 }: {
   etiqueta: string;
   id: string;
-  error?: string;
-  ayuda?: string;
-  className?: string;
+  error?: string | undefined;
+  ayuda?: string | undefined;
+  className?: string | undefined;
   valor?: ValorCampo;
   marcador?: string;
   obligatorio?: boolean;
@@ -136,11 +136,11 @@ export function CampoSeleccion({
 }: {
   etiqueta: string;
   id: string;
-  error?: string;
-  ayuda?: string;
+  error?: string | undefined;
+  ayuda?: string | undefined;
   opciones: OpcionSeleccion[];
   marcador?: string;
-  className?: string;
+  className?: string | undefined;
   valor?: ValorCampo;
   obligatorio?: boolean;
   nombre?: string;

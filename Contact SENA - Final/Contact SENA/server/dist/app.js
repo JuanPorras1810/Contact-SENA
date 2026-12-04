@@ -7,7 +7,7 @@ import { env } from "./config/env";
 import { autenticar } from "./middlewares/auth";
 import { manejadorErrores, notFound } from "./middlewares/error";
 import { protectChanges } from "./middlewares/security";
-import { directorioCargas } from "./middlewares/upload";
+import { directorioCargasRaiz } from "./middlewares/upload";
 import { enrutadorAsesores } from "./modules/advisors/advisors.controller";
 import { enrutadorCampanas } from "./modules/campaigns/campaigns.controller";
 import { enrutadorCatalogos } from "./modules/catalogs/catalogs.controller";
@@ -38,8 +38,8 @@ aplicacion.use(express.json({ limit: "1mb" }));
 aplicacion.use(express.urlencoded({ extended: false }));
 // Protección contra cambios de origen cruzado
 aplicacion.use(protectChanges);
-// Archivos PDF de campañas servidos públicamente
-aplicacion.use("/uploads", express.static(directorioCargas));
+// Archivos cargados (PDF de campañas y fotos de perfil) servidos públicamente
+aplicacion.use("/uploads", express.static(directorioCargasRaiz));
 // Healthcheck con verificación de base de datos
 aplicacion.get("/api/health", async (_peticion, res) => {
     await verificarBaseDatos();

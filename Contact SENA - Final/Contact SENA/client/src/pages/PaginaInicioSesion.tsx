@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Navigate } from "react-router-dom";
 import { EsquemaInicioSesion, type Rol } from "shared";
 import { useAutenticacion } from "../context/ContextoAutenticacion";
+import { limpiarDocumento } from "../lib/formato";
 import { mensajeError, validar } from "../lib/validacion";
 import { Boton } from "../components/ui/Boton";
 import { CampoTexto } from "../components/ui/CampoFormulario";
@@ -15,6 +16,7 @@ export function PaginaInicioSesion() {
   const [documento, setDocumento] = useState("");
   const [contrasena, setContrasena] = useState("");
   const [errores, setErrores] = useState<string[]>([]);
+  const [erroresCampos, setErroresCampos] = useState<Record<string, string>>({});
   const [enviando, setEnviando] = useState(false);
 
   if (cargando) return <IndicadorCarga etiqueta="Verificando sesión" />;
@@ -26,11 +28,13 @@ export function PaginaInicioSesion() {
     // Valida las credenciales antes de enviar
     const resultado = validar(EsquemaInicioSesion, { id: documento.trim(), contrasena, rol });
     if (!resultado.correcto) {
-      setErrores(resultado.errores);
+      setErroresCampos(resultado.porCampo);
+      setErrores([]);
       return;
     }
     setEnviando(true);
     setErrores([]);
+    setErroresCampos({});
     try {
       await iniciarSesion(resultado.datos);
     } catch (error) {
@@ -73,9 +77,17 @@ export function PaginaInicioSesion() {
             etiqueta="Documento de identidad"
             id="login-id"
             valor={documento}
-            onChange={(evento) => setDocumento(evento.target.value)}
+            onChange={(evento) => {
+              setDocumento(limpiarDocumento(evento.target.value));
+              setErroresCampos((actual) => {
+                const copia = { ...actual };
+                delete copia.id;
+                return copia;
+              });
+            }}
             autoComplete="username"
             maxLength={11}
+            error={erroresCampos.id}
             obligatorio
           />
           <CampoTexto
@@ -83,9 +95,17 @@ export function PaginaInicioSesion() {
             id="login-password"
             type="password"
             valor={contrasena}
-            onChange={(evento) => setContrasena(evento.target.value)}
+            onChange={(evento) => {
+              setContrasena(evento.target.value);
+              setErroresCampos((actual) => {
+                const copia = { ...actual };
+                delete copia.contrasena;
+                return copia;
+              });
+            }}
             autoComplete="current-password"
             maxLength={200}
+            error={erroresCampos.contrasena}
             obligatorio
           />
           {errores.length > 0 && (

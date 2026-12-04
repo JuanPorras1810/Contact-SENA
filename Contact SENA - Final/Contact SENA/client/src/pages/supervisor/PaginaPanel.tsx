@@ -1,6 +1,6 @@
 // Dependencias del módulo
 import { useCallback, useEffect, useState, type ReactNode } from "react";
-import type { DatosPanel, FilaTrazabilidad } from "shared";
+import type { DatosPanel, EstadoAgentePanel, FilaSesionAgente, FilaTrazabilidad } from "shared";
 import { Insignia } from "../../components/ui/Insignia";
 import { Boton } from "../../components/ui/Boton";
 import { TablaDatos, type Columna } from "../../components/ui/TablaDatos";
@@ -8,12 +8,19 @@ import { Icono, type NombreIcono } from "../../components/ui/Icono";
 import { Modal } from "../../components/ui/Modal";
 import { EncabezadoPagina } from "../../components/ui/EncabezadoPagina";
 import { IndicadorCarga } from "../../components/ui/IndicadorCarga";
+import { IdentidadAgente } from "../../components/ui/IdentidadAgente";
 import { api } from "../../lib/api";
-import { formatearFecha } from "../../lib/formato";
+import { duracionSegundos, formatearDuracion, formatearFecha, formatearHora, formatearSegundos } from "../../lib/formato";
 import { mensajeError } from "../../lib/validacion";
 
 // Secciones visibles del panel
 type SeccionPanel = "conectados" | "casos" | "actividades";
+
+// Filtro rápido del listado de agentes
+type FiltroAgente = "todos" | EstadoAgentePanel;
+
+// Opciones de filtro por estado del agente
+const filtrosAgente: FiltroAgente[] = ["todos", "En línea", "En pausa", "Desconectado"];
 
 // Tono de color de una tarjeta del panel
 type TonoPanel = "blue" | "amber" | "purple";
@@ -64,6 +71,34 @@ export function PaginaPanel() {
   const [trazabilidad, setTrazabilidad] = useState<FilaTrazabilidad[]>([]);
   const [cargandoTrazabilidad, setCargandoTrazabilidad] = useState(false);
   const [casoTrazabilidad, setCasoObjetivo] = useState<number | null>(null);
+  // Filtros y búsqueda del listado de agentes
+  const [filtroAgente, setFiltroAgente] = useState<FiltroAgente>("todos");
+  const [busquedaAgente, setBusquedaAgente] = useState("");
+  // Reloj en vivo para los contadores de la tabla
+  const [ahora, setAhora] = useState(() => Date.now());
+  // Historial de sesiones del agente seleccionado
+  const [sesionesAbiertas, setSesionesAbiertas] = useState(false);
+  const [agenteSesiones, setAgenteSesiones] = useState<DatosPanel["agentes"][number] | null>(null);
+  const [sesionesAgente, setSesionesAgente] = useState<FilaSesionAgente[]>([]);
+  const [cargandoSesiones, setCargandoSesiones] = useState(false);
+
+  // Segundos transcurridos desde una fecha ISO hasta el momento actual
+  const segundosDesde = (desde: string | null): number => {
+    if (!desde) return 0;
+    const inicio = new Date(desde.replace(" ", "T")).getTime();
+    return Number.isFinite(inicio) ? Math.max(0, (ahora - inicio) / 1000) : 0;
+  };
+
+  // Segundos que el agente lleva en su estado actual
+  const segundosEstado = (fila: DatosPanel["agentes"][number]): number | null => {
+    if (fila.estado === "Desconectado") return null;
+    if (fila.estado === "En pausa") return segundosDesde(fila.pausaIniciadaEn);
+    return Math.max(0, segundosDesde(fila.iniciadoEn) - duracionSegundos(fila.tiempoPausa));
+  };
+
+  // Clase visual según el estado del agente
+  const claseEstado = (estado: EstadoAgentePanel): string =>
+    estado === "En línea" ? "online" : estado === "En pausa" ? "pause" : "offline";
 
   // Consulta los datos consolidados del panel
   const cargar = useCallback(async (): Promise<void> => {
@@ -84,6 +119,14 @@ export function PaginaPanel() {
     return () => window.clearInterval(temporizador);
   }, [cargar]);
 
+  // Actualiza cada segundo los contadores en vivo de la sección de agentes
+  useEffect(() => {
+    if (seccion !== "conectados") return;
+    setAhora(Date.now());
+    const temporizador = window.setInterval(() => setAhora(Date.now()), 1000);
+    return () => window.clearInterval(temporizador);
+  }, [seccion]);
+
   // Abre la trazabilidad de un caso
   const abrirTrazabilidad = async (idCaso: number): Promise<void> => {
     setCasoObjetivo(idCaso);
@@ -100,6 +143,22 @@ export function PaginaPanel() {
     }
   };
 
+  // Abre el historial de sesiones del día de un agente
+  const abrirSesiones = async (fila: DatosPanel["agentes"][number]): Promise<void> => {
+    setAgenteSesiones(fila);
+    setSesionesAbiertas(true);
+    setCargandoSesiones(true);
+    try {
+      const carga = await api.get<{ datos: FilaSesionAgente[] }>(`/api/panel/agentes/${fila.id}/sesiones`);
+      setSesionesAgente(carga.datos);
+    } catch (fallo) {
+      setError(mensajeError(fallo));
+      setSesionesAgente([]);
+    } finally {
+      setCargandoSesiones(false);
+    }
+  };
+
   // Genera y descarga el reporte CSV de la sección visible
   const descargarReporte = (): void => {
     if (!datos) return;
@@ -107,8 +166,17 @@ export function PaginaPanel() {
     let filas: string[][] = [];
     // Construye encabezados y filas según la sección activa
     if (seccion === "conectados") {
-      encabezados = ["Documento", "Asesor", "Estado"];
-      filas = datos.conectados.map((fila) => [fila.id, fila.nombre, "En línea"]);
+      encabezados = ["Documento", "Asesor", "Estado", "Hora de ingreso", "Tiempo en estado"];
+      filas = datos.agentes.map((fila) => {
+        const tiempoEstado = segundosEstado(fila);
+        return [
+          fila.id,
+          fila.nombre,
+          fila.estado,
+          fila.iniciadoEn ? formatearHora(fila.iniciadoEn) : "Sin turno",
+          tiempoEstado === null ? "Sin turno" : formatearSegundos(tiempoEstado),
+        ];
+      });
     } else if (seccion === "casos") {
       encabezados = ["Código", "Fecha Creación", "Asesor", "Cliente", "Tipificación"];
       filas = datos.casos.map((fila) => [`#${fila.id}`, formatearFecha(fila.creadoEn), fila.agente, fila.nombreCliente ?? `#${fila.idCliente}`, fila.tipificacion]);
@@ -132,23 +200,109 @@ export function PaginaPanel() {
   const columnasTrazabilidad: Array<Columna<FilaTrazabilidad>> = [
     { clave: "date", encabezado: "Fecha", renderizar: (fila) => formatearFecha(fila.fecha) },
     { clave: "time", encabezado: "Hora", renderizar: (fila) => `${fila.horaInicio} - ${fila.horaFin}` },
-    { clave: "agent", encabezado: "Agente", renderizar: (fila) => fila.agente },
+    {
+      clave: "agent",
+      encabezado: "Agente",
+      renderizar: (fila) => <IdentidadAgente nombre={fila.agente} documento={fila.documentoAgente} foto={fila.fotoAgente} />,
+    },
     { clave: "typification", encabezado: "Tipificación", renderizar: (fila) => fila.tipificacion },
     { clave: "status", encabezado: "Estado", renderizar: (fila) => <Insignia tono="info">{fila.estado}</Insignia> },
     { clave: "observation", encabezado: "Observación", renderizar: (fila) => fila.observacion },
   ];
 
+  // Agentes disponibles para el listado
+  const agentes = datos?.agentes ?? [];
+
+  // Conteos por estado para las píldoras de filtro
+  const conteosAgentes: Record<FiltroAgente, number> = {
+    todos: agentes.length,
+    "En línea": agentes.filter((fila) => fila.estado === "En línea").length,
+    "En pausa": agentes.filter((fila) => fila.estado === "En pausa").length,
+    Desconectado: agentes.filter((fila) => fila.estado === "Desconectado").length,
+  };
+
+  // Aplica la búsqueda y el filtro de estado al listado
+  const terminoAgente = busquedaAgente.trim().toLowerCase();
+  const agentesFiltrados = agentes.filter((fila) => {
+    const coincideEstado = filtroAgente === "todos" || fila.estado === filtroAgente;
+    const coincideTexto = !terminoAgente || `${fila.nombre} ${fila.id}`.toLowerCase().includes(terminoAgente);
+    return coincideEstado && coincideTexto;
+  });
+
   // Columnas y contenido de la sección activa
-  const columnasAgentes: Array<Columna<DatosPanel["conectados"][number]>> = [
-    { clave: "doc", encabezado: "Documento", renderizar: (fila) => fila.id },
-    { clave: "name", encabezado: "Asesor", renderizar: (fila) => fila.nombre },
-    { clave: "state", encabezado: "Estado actual", renderizar: () => <Insignia tono="success">En línea</Insignia> },
+  const columnasAgentes: Array<Columna<DatosPanel["agentes"][number]>> = [
+    {
+      clave: "advisor",
+      encabezado: "Asesor",
+      className: "panel-agents__advisor",
+      renderizar: (fila) => (
+        <IdentidadAgente
+          nombre={fila.nombre}
+          documento={fila.id}
+          foto={fila.foto}
+          className="panel-agents__identity"
+        />
+      ),
+    },
+    {
+      clave: "entry",
+      encabezado: "Hora de ingreso",
+      className: "panel-agents__entry",
+      renderizar: (fila) =>
+        fila.iniciadoEn ? <strong>{formatearHora(fila.iniciadoEn)}</strong> : <span className="muted">Sin turno</span>,
+    },
+    {
+      clave: "state",
+      encabezado: "Estado actual",
+      className: "panel-agents__state",
+      renderizar: (fila) => (
+        <span className={`panel-agents__status panel-agents__status--${claseEstado(fila.estado)}`}>
+          <span className="panel-agents__dot" aria-hidden="true" />
+          {fila.estado}
+        </span>
+      ),
+    },
+    {
+      clave: "time",
+      encabezado: "Tiempo en estado",
+      className: "panel-agents__time",
+      renderizar: (fila) => {
+        const segundos = segundosEstado(fila);
+        return segundos === null ? (
+          <span className="muted">Sin turno</span>
+        ) : (
+          <div className="panel-agents__stack">
+            <strong className="panel-agents__live">{formatearSegundos(segundos)}</strong>
+            <small>{fila.estado === "En pausa" ? "en pausa" : "trabajando"}</small>
+          </div>
+        );
+      },
+    },
+    {
+      clave: "actions",
+      encabezado: "Acciones",
+      className: "panel-agents__actions",
+      renderizar: (fila) => (
+        <Boton
+          variante="ghost"
+          icono="eye"
+          className="button--icon-only"
+          aria-label={`Ver historial del día de ${fila.nombre}`}
+          title="Ver historial del día"
+          onClick={() => void abrirSesiones(fila)}
+        />
+      ),
+    },
   ];
 
   const columnasCasos: Array<Columna<DatosPanel["casos"][number]>> = [
     { clave: "id", encabezado: "Código", renderizar: (fila) => `#${fila.id}` },
     { clave: "created", encabezado: "Fecha Creación", renderizar: (fila) => formatearFecha(fila.creadoEn) },
-    { clave: "agent", encabezado: "Asesor Encargado", renderizar: (fila) => fila.agente },
+    {
+      clave: "agent",
+      encabezado: "Asesor Encargado",
+      renderizar: (fila) => <IdentidadAgente nombre={fila.agente} documento={fila.documentoAgente} foto={fila.fotoAgente} />,
+    },
     { clave: "client", encabezado: "Cliente", renderizar: (fila) => fila.nombreCliente ?? `#${fila.idCliente}` },
     { clave: "typification", encabezado: "Tipificación", renderizar: (fila) => fila.tipificacion },
     {
@@ -164,7 +318,11 @@ export function PaginaPanel() {
 
   const columnasActividades: Array<Columna<DatosPanel["actividades"][number]>> = [
     { clave: "id", encabezado: "Código", renderizar: (fila) => `#${fila.id}` },
-    { clave: "agent", encabezado: "Asesor", renderizar: (fila) => fila.agente },
+    {
+      clave: "agent",
+      encabezado: "Asesor",
+      renderizar: (fila) => <IdentidadAgente nombre={fila.agente} documento={fila.documentoAgente} foto={fila.fotoAgente} />,
+    },
     { clave: "client", encabezado: "Cliente", renderizar: (fila) => fila.nombreCliente ?? `#${fila.idCliente}` },
     { clave: "campaign", encabezado: "Campaña", renderizar: (fila) => fila.campana },
     { clave: "typification", encabezado: "Tipificación", renderizar: (fila) => fila.tipificacion },
@@ -223,20 +381,60 @@ export function PaginaPanel() {
           </div>
 
           {seccion === "conectados" && (
-            <section className="panel-section" aria-label="Control de agentes conectados">
+            <section className="panel-section" aria-label="Control de agentes">
               <div className="panel-section__header">
                 <span className="panel-section__icon panel-section__icon--blue">
                   <Icono nombre="users" />
                 </span>
                 <div>
-                  <h2 className="panel-section__title">Control de Agentes Conectados</h2>
+                  <h2 className="panel-section__title">Control de Agentes</h2>
                   <p className="panel-section__description">
                     Supervisa en tiempo real el estado de conexión de tus asesores para asegurar una distribución equilibrada de la carga de trabajo.
                   </p>
                 </div>
               </div>
-              <div className="table-wrapper">
-                <TablaDatos etiqueta="Agentes conectados" claveFila={(fila) => fila.id} filas={datos.conectados} mensajeVacio="No hay agentes conectados en este momento." columnas={columnasAgentes} />
+
+              {/* Buscador y píldoras de filtro por estado */}
+              <div className="panel-agents__toolbar">
+                <div className="search-box panel-agents__search">
+                  <Icono nombre="search" className="search-box__icon" />
+                  <input
+                    className="input search-box__input"
+                    name="busquedaAgente"
+                    autoComplete="off"
+                    placeholder="Buscar por nombre o documento…"
+                    aria-label="Buscar agente"
+                    value={busquedaAgente}
+                    onChange={(evento) => setBusquedaAgente(evento.target.value)}
+                  />
+                </div>
+                <div className="panel-agents__filters" role="group" aria-label="Filtrar por estado">
+                  {filtrosAgente.map((filtro) => (
+                    <button
+                      key={filtro}
+                      type="button"
+                      className={`panel-agents__filter${filtroAgente === filtro ? " panel-agents__filter--active" : ""}`}
+                      aria-pressed={filtroAgente === filtro}
+                      onClick={() => setFiltroAgente(filtro)}
+                    >
+                      {filtro !== "todos" && (
+                        <span className={`panel-agents__dot panel-agents__dot--${claseEstado(filtro)}`} aria-hidden="true" />
+                      )}
+                      {filtro === "todos" ? "Todos" : filtro}
+                      <span className="panel-agents__filter-count">{conteosAgentes[filtro]}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="table-wrapper panel-agents__table">
+                <TablaDatos
+                  etiqueta="Agentes"
+                  claveFila={(fila) => fila.id}
+                  filas={agentesFiltrados}
+                  mensajeVacio="No hay asesores que coincidan con el filtro."
+                  columnas={columnasAgentes}
+                />
               </div>
             </section>
           )}
@@ -296,6 +494,43 @@ export function PaginaPanel() {
             filas={trazabilidad}
             mensajeVacio="El caso no tiene interacciones registradas."
             columnas={columnasTrazabilidad}
+          />
+        )}
+      </Modal>
+
+      <Modal
+        abierto={sesionesAbiertas}
+        titulo={`Historial del día${agenteSesiones ? ` · ${agenteSesiones.nombre}` : ""}`}
+        alCerrar={() => setSesionesAbiertas(false)}
+        ancho
+      >
+        {cargandoSesiones ? (
+          <IndicadorCarga etiqueta="Cargando historial" />
+        ) : (
+          <TablaDatos
+            etiqueta="Sesiones del agente"
+            claveFila={(fila) => fila.codigo}
+            filas={sesionesAgente}
+            mensajeVacio="El agente no tiene sesiones registradas hoy."
+            columnas={[
+              { clave: "start", encabezado: "Ingreso", renderizar: (fila) => formatearHora(fila.iniciadoEn) },
+              {
+                clave: "end",
+                encabezado: "Cierre",
+                renderizar: (fila) => (fila.finalizadoEn ? formatearHora(fila.finalizadoEn) : <span className="muted">En curso</span>),
+              },
+              { clave: "total", encabezado: "Tiempo total", renderizar: (fila) => formatearDuracion(fila.tiempoTotal) },
+              { clave: "pause", encabezado: "Tiempo de pausa", renderizar: (fila) => formatearDuracion(fila.tiempoPausa) },
+              {
+                clave: "status",
+                encabezado: "Estado",
+                renderizar: (fila) => (
+                  <Insignia tono={fila.finalizadoEn ? "neutral" : "success"}>
+                    {fila.finalizadoEn ? "Cerrada" : "Activa"}
+                  </Insignia>
+                ),
+              },
+            ]}
           />
         )}
       </Modal>

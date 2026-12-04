@@ -6,8 +6,15 @@ export const EsquemaRol = z.enum(["supervisor", "agente"]);
 
 // Credenciales de inicio de sesión
 export const EsquemaInicioSesion = z.object({
-  id: z.string().trim().min(1).max(11),
-  contrasena: z.string().min(1).max(200),
+  id: z
+    .string()
+    .trim()
+    .min(1, "El documento es obligatorio")
+    .max(11, "El documento no puede superar 11 caracteres"),
+  contrasena: z
+    .string()
+    .min(1, "La contraseña es obligatoria")
+    .max(200, "La contraseña no puede superar 200 caracteres"),
   rol: EsquemaRol,
 });
 
@@ -28,12 +35,13 @@ export const EsquemaActualizarPerfil = z.object({
   id: z.string().trim().min(1).max(11),
   rol: EsquemaRol,
   nombre: textoRequerido(60),
-  correo: z.string().trim().email("Correo inválido").max(100),
+  correo: z.string().trim().email("Correo inválido").max(100, "No puede superar 100 caracteres"),
   direccion: textoRequerido(60),
   telefono: EsquemaTelefono,
   telefonoAlternativo: TelefonoOpcional,
-  idBarrio: z.coerce.number().int().positive(),
+  idBarrio: z.coerce.number().int().positive("Selecciona un barrio"),
   foto: textoOpcional(500),
+  fotoPosicion: textoOpcional(40),
 });
 
 // Tipos inferidos de autenticación

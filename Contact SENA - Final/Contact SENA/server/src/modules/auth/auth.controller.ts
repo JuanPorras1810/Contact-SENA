@@ -4,6 +4,7 @@ import { manejadorAsincrono, ErrorHttp } from "../../middlewares/error";
 import { autenticar, limpiarCookieSesion, obtenerAutenticacion, cookieSesion, firmarUsuario } from "../../middlewares/auth";
 import { limitadorInicioSesion } from "../../middlewares/rateLimit";
 import { analizarYValidar } from "../../utils/validation";
+import { subirFotoPerfil } from "../../middlewares/upload";
 import { reequilibrarClientesPendientes } from "../assignments/assignments.service";
 import {
   finalizarSesion,
@@ -13,6 +14,7 @@ import {
   iniciarSesion,
   alternarPausa,
   actualizarPerfil,
+  marcarActividad,
 } from "./auth.service";
 
 // Router del módulo de autenticación
@@ -71,12 +73,24 @@ enrutadorAutenticacion.get(
   }),
 );
 
+// Renueva la actividad de la sesión para evitar cierres por inactividad
+enrutadorAutenticacion.post(
+  "/heartbeat",
+  autenticar,
+  manejadorAsincrono(async (req, res) => {
+    const autenticacion = obtenerAutenticacion(req);
+    marcarActividad(autenticacion.rol, autenticacion.id);
+    res.json({ activo: true });
+  }),
+);
+
 // Devuelve el perfil del usuario autenticado
 enrutadorAutenticacion.get(
   "/session",
   autenticar,
   manejadorAsincrono(async (req, res) => {
     const autenticacion = obtenerAutenticacion(req);
+    marcarActividad(autenticacion.rol, autenticacion.id);
     const usuario = await obtenerPerfil(autenticacion.rol, autenticacion.id);
     if (!usuario) throw new ErrorHttp(404, "Sesión no válida");
     res.json({ usuario });
@@ -111,5 +125,16 @@ enrutadorAutenticacion.patch(
     }
     await actualizarPerfil(entrada.rol, entrada);
     res.json({ mensaje: "Datos actualizados correctamente" });
+  }),
+);
+
+// Sube la foto de perfil y devuelve su URL pública
+enrutadorAutenticacion.post(
+  "/profile/photo",
+  autenticar,
+  subirFotoPerfil.single("file"),
+  manejadorAsincrono(async (req, res) => {
+    if (!req.file) throw new ErrorHttp(400, "Selecciona una imagen válida");
+    res.status(201).json({ url: `/uploads/photos/${req.file.filename}` });
   }),
 );

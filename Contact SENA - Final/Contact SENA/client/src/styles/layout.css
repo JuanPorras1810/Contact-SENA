@@ -371,12 +371,11 @@
   background: var(--green);
 }
 
-/* Fotografía del usuario dentro del avatar */
+/* Fotografía del usuario dentro del avatar (la encuadra AvatarEncuadrado) */
 .sidebar__avatar img {
-  width: 100%;
-  height: 100%;
-  border-radius: 50%;
-  object-fit: cover;
+  max-width: none;
+  max-height: none;
+  border-radius: 0;
 }
 
 /* Datos del usuario de la barra lateral */
@@ -541,6 +540,48 @@
   border-color: #f6c177;
   background: var(--warning-soft);
   color: var(--warning);
+}
+
+/* Superposición de pantalla completa durante la pausa de sesión */
+.session-pause-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(4, 10, 23, 0.78);
+  backdrop-filter: blur(4px);
+}
+
+/* Tarjeta centrada con el reloj de la pausa */
+.session-pause-card {
+  display: grid;
+  gap: 16px;
+  min-width: 280px;
+  padding: 28px;
+  border: 1px solid #365071;
+  border-radius: var(--radius-lg);
+  background: #111c2e;
+  color: #ffffff;
+  text-align: center;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+}
+
+/* Título de la tarjeta de pausa */
+.session-pause-card strong {
+  font-size: 20px;
+  font-weight: 700;
+}
+
+/* Reloj grande de la pausa con dígitos estables */
+.session-pause-clock {
+  color: #8fc5ff;
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
 }
 
 /* Área de contenido con la separación del diseño original */

@@ -1,14 +1,20 @@
 import { mkdirSync } from "node:fs";
 import path from "node:path";
+import crypto from "node:crypto";
 import { fileURLToPath } from "node:url";
 import multer from "multer";
 
 // Directorio de PDFs de campañas
 const directorioActual = path.dirname(fileURLToPath(import.meta.url));
 export const directorioCargas = path.resolve(directorioActual, "../../uploads/campaigns");
+// Directorio raíz de cargas servido estáticamente
+export const directorioCargasRaiz = path.resolve(directorioActual, "../../uploads");
+// Directorio de fotos de perfil
+export const directorioFotos = path.resolve(directorioActual, "../../uploads/photos");
 
-// Asegura que el directorio de cargas exista
+// Asegura que los directorios de cargas existan
 mkdirSync(directorioCargas, { recursive: true });
+mkdirSync(directorioFotos, { recursive: true });
 
 // Almacenamiento en disco para los PDF de campañas
 const almacenamientoCampanas = multer.diskStorage({
@@ -34,4 +40,23 @@ export const subirCsvClientes = multer({
   storage: multer.memoryStorage(),
   limits: { fileSize: 5 * 1024 * 1024, files: 1 },
   fileFilter: (_peticion, archivo, retorno) => retorno(null, archivo.originalname.toLowerCase().endsWith(".csv")),
+});
+
+// Almacenamiento en disco para las fotos de perfil
+const almacenamientoFotos = multer.diskStorage({
+  destination: directorioFotos,
+  filename: (_peticion, archivo, retorno) => {
+    const extension = path.extname(archivo.originalname).toLowerCase() || ".jpg";
+    retorno(null, `${Date.now()}-${crypto.randomUUID?.() ?? Math.random().toString(36).slice(2)}${extension}`);
+  },
+});
+
+// Carga de foto de perfil con límite de 5 MB
+export const subirFotoPerfil = multer({
+  storage: almacenamientoFotos,
+  limits: { fileSize: 5 * 1024 * 1024, files: 1 },
+  fileFilter: (_peticion, archivo, retorno) => {
+    const valido = ["image/jpeg", "image/png", "image/webp", "image/gif"].includes(archivo.mimetype);
+    retorno(null, valido);
+  },
 });

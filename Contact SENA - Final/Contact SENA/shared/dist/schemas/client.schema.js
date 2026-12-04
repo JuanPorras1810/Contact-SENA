@@ -3,8 +3,8 @@ import { EsquemaId, CorreoOpcional, TelefonoOpcional, textoOpcional, EsquemaTele
 // Datos para crear un cliente/contacto
 export const EsquemaCrearCliente = z.object({
     idCampana: EsquemaId,
-    idTipoDocumento: z.coerce.number().int().positive().optional().nullable(),
-    idBarrio: z.coerce.number().int().positive().optional().nullable(),
+    idTipoDocumento: z.coerce.number().int("Selecciona un tipo de documento").positive("Selecciona un tipo de documento").optional().nullable(),
+    idBarrio: z.coerce.number().int("Selecciona un barrio").positive("Selecciona un barrio").optional().nullable(),
     documento: textoOpcional(11),
     nombre: textoOpcional(60),
     correo: CorreoOpcional,

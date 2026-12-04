@@ -10,13 +10,14 @@ import {
 import { Boton } from "../../components/ui/Boton";
 import { Tarjeta } from "../../components/ui/Tarjeta";
 import { TablaDatos } from "../../components/ui/TablaDatos";
-import { Icono } from "../../components/ui/Icono";
+import { Icono, type NombreIcono } from "../../components/ui/Icono";
 import { CampoSeleccion, CampoTexto } from "../../components/ui/CampoFormulario";
 import { Modal } from "../../components/ui/Modal";
 import { EncabezadoPagina } from "../../components/ui/EncabezadoPagina";
 import { IndicadorCarga } from "../../components/ui/IndicadorCarga";
+import { IdentidadAgente } from "../../components/ui/IdentidadAgente";
 import { api } from "../../lib/api";
-import { iniciales } from "../../lib/formato";
+import { iniciales, limpiarDocumento, soloDigitos } from "../../lib/formato";
 import { mensajeError, validar } from "../../lib/validacion";
 
 // Formulario de asesor
@@ -51,6 +52,20 @@ const formularioVacio: FormularioAsesor = {
   foto: "",
 };
 
+// Dato con icono para la ficha del agente
+interface DatoDetalleAgente {
+  etiqueta: string;
+  valor: string;
+  icono: NombreIcono;
+}
+
+// Sección de la ficha del agente
+interface SeccionDetalleAgente {
+  titulo: string;
+  tono: "blue" | "green";
+  datos: DatoDetalleAgente[];
+}
+
 // Página de asesores y asignaciones
 export function PaginaAsesores() {
   const [filas, setFilas] = useState<FilaAsesor[]>([]);
@@ -68,6 +83,7 @@ export function PaginaAsesores() {
   const [editando, setEditando] = useState<FilaAsesor | null>(null);
   const [formulario, setFormulario] = useState<FormularioAsesor>(formularioVacio);
   const [erroresFormulario, setErroresFormulario] = useState<string[]>([]);
+  const [erroresCampos, setErroresCampos] = useState<Record<string, string>>({});
   const [guardando, setGuardando] = useState(false);
   const [modo, setModo] = useState<"directorio" | "asignaciones">("directorio");
   const [asignacionAbierta, setAsignacionAbierta] = useState(false);
@@ -132,6 +148,7 @@ export function PaginaAsesores() {
   const abrirFormulario = (fila?: FilaAsesor): void => {
     setEditando(fila ?? null);
     setErroresFormulario([]);
+    setErroresCampos({});
     setFormulario(
       fila
         ? {
@@ -153,8 +170,16 @@ export function PaginaAsesores() {
     setFormularioAbierto(true);
   };
 
-  // Actualiza un campo del formulario
-  const actualizar = (clave: keyof FormularioAsesor, valor: string): void => setFormulario({ ...formulario, [clave]: valor });
+  // Actualiza un campo del formulario y limpia su error
+  const actualizar = (clave: keyof FormularioAsesor, valor: string): void => {
+    setFormulario((actual) => ({ ...actual, [clave]: valor }));
+    setErroresCampos((actual) => {
+      if (!actual[clave]) return actual;
+      const copia = { ...actual };
+      delete copia[clave];
+      return copia;
+    });
+  };
 
   // Crea o actualiza un asesor
   const guardar = async (): Promise<void> => {
@@ -174,11 +199,13 @@ export function PaginaAsesores() {
     const esquema = editando ? EsquemaActualizarAsesor : EsquemaCrearAsesor;
     const resultado = validar(esquema, editando ? { ...carga, id: undefined, contrasena: formulario.contrasena || undefined } : carga);
     if (!resultado.correcto) {
-      setErroresFormulario(resultado.errores);
+      setErroresCampos(resultado.porCampo);
+      setErroresFormulario([]);
       return;
     }
     setGuardando(true);
     setErroresFormulario([]);
+    setErroresCampos({});
     try {
       if (editando) await api.patch(`/api/asesores/${editando.id}`, resultado.datos);
       else await api.post("/api/asesores", resultado.datos);
@@ -242,16 +269,19 @@ export function PaginaAsesores() {
     [filas, termino],
   );
 
+  // Solo los agentes con campaña asignada aparecen en la pestaña de asignaciones
+  const asignadas = useMemo(() => filas.filter((fila) => fila.idAsignacion !== null), [filas]);
+
   // Filtra asignaciones por código de asignación, agente (documento o nombre) o campaña (código o nombre)
   const asignacionesFiltradas = useMemo(() => {
     if (seleccionExacta) {
-      return filas.filter((fila) => {
+      return asignadas.filter((fila) => {
         if (seleccionExacta.tipo === "codigo") return String(fila.idAsignacion) === String(seleccionExacta.id);
         if (seleccionExacta.tipo === "agente") return String(fila.id) === String(seleccionExacta.id);
         return String(fila.idCampana) === String(seleccionExacta.id);
       });
     }
-    return filas.filter((fila) => {
+    return asignadas.filter((fila) => {
       if (criterioAsignacion === "codigo") {
         return String(fila.idAsignacion ?? "").toLowerCase().includes(termino);
       }
@@ -260,7 +290,7 @@ export function PaginaAsesores() {
       }
       return `${fila.idCampana ?? ""} ${fila.campana ?? ""}`.toLowerCase().includes(termino);
     });
-  }, [filas, termino, criterioAsignacion, seleccionExacta]);
+  }, [asignadas, termino, criterioAsignacion, seleccionExacta]);
 
   // Sugerencias del buscador del directorio (documento o nombre)
   const sugerenciasDirectorio = useMemo(() => {
@@ -270,7 +300,7 @@ export function PaginaAsesores() {
   // Sugerencias del buscador de asignaciones según el criterio elegido
   const sugerenciasAsignacion = useMemo(() => {
     const opciones = new Map<string, { id: string | number; texto: string }>();
-    filas.forEach((fila) => {
+    asignadas.forEach((fila) => {
       if (criterioAsignacion === "codigo") {
         const id = fila.idAsignacion ?? null;
         if (id == null) return;
@@ -295,7 +325,7 @@ export function PaginaAsesores() {
       }
     });
     return Array.from(opciones.values()).slice(0, 8);
-  }, [filas, termino, criterioAsignacion]);
+  }, [asignadas, termino, criterioAsignacion]);
 
   // Placeholder del buscador de asignaciones según el criterio
   const placeholderAsignacion = criterioAsignacion === "codigo"
@@ -317,17 +347,45 @@ export function PaginaAsesores() {
     setSugerenciaAbierta(false);
   };
 
-  // Prepara todos los datos disponibles para la ficha del agente
-  const informacionDetalle = detalleAgente
+  // Prepara los datos de la ficha del agente agrupados por sección
+  const seccionesDetalle: SeccionDetalleAgente[] = detalleAgente
     ? [
-        { etiqueta: "Tipo de documento", valor: catalogos?.tiposDocumento.find((elemento) => elemento.id === detalleAgente.idTipoDocumento)?.nombre ?? `ID ${detalleAgente.idTipoDocumento}` },
-        { etiqueta: "Correo electrónico", valor: detalleAgente.correo || "No registrado" },
-        { etiqueta: "Teléfono principal", valor: detalleAgente.telefono || "No registrado" },
-        { etiqueta: "Teléfono alternativo", valor: detalleAgente.telefonoAlternativo || "No registrado" },
-        { etiqueta: "Dirección", valor: detalleAgente.direccion || "No registrada" },
-        { etiqueta: "Barrio", valor: geografia?.barrios.find((elemento) => elemento.id === detalleAgente.idBarrio)?.nombre ?? `ID ${detalleAgente.idBarrio}` },
-        { etiqueta: "Municipio", valor: geografia?.municipios.find((elemento) => elemento.id === detalleAgente.idMunicipio)?.nombre ?? "No registrado" },
-        { etiqueta: "Departamento", valor: geografia?.departamentos.find((elemento) => elemento.id === detalleAgente.idDepartamento)?.nombre ?? "No registrado" },
+        {
+          titulo: "Contacto e identificación",
+          tono: "blue",
+          datos: [
+            {
+              etiqueta: "Tipo de documento",
+              valor: catalogos?.tiposDocumento.find((elemento) => elemento.id === detalleAgente.idTipoDocumento)?.nombre ?? `ID ${detalleAgente.idTipoDocumento}`,
+              icono: "document",
+            },
+            { etiqueta: "Correo electrónico", valor: detalleAgente.correo || "No registrado", icono: "mail" },
+            { etiqueta: "Teléfono principal", valor: detalleAgente.telefono || "No registrado", icono: "phone" },
+            { etiqueta: "Teléfono alternativo", valor: detalleAgente.telefonoAlternativo || "No registrado", icono: "phone" },
+          ],
+        },
+        {
+          titulo: "Ubicación",
+          tono: "green",
+          datos: [
+            {
+              etiqueta: "Departamento",
+              valor: geografia?.departamentos.find((elemento) => elemento.id === detalleAgente.idDepartamento)?.nombre ?? "No registrado",
+              icono: "map",
+            },
+            {
+              etiqueta: "Municipio",
+              valor: geografia?.municipios.find((elemento) => elemento.id === detalleAgente.idMunicipio)?.nombre ?? "No registrado",
+              icono: "home",
+            },
+            {
+              etiqueta: "Barrio",
+              valor: geografia?.barrios.find((elemento) => elemento.id === detalleAgente.idBarrio)?.nombre ?? `ID ${detalleAgente.idBarrio}`,
+              icono: "building",
+            },
+            { etiqueta: "Dirección", valor: detalleAgente.direccion || "No registrada", icono: "location" },
+          ],
+        },
       ]
     : [];
 
@@ -401,6 +459,7 @@ export function PaginaAsesores() {
               <p className="toolbar__count">{filtrados.length} asesores</p>
             </div>
           <TablaDatos
+            className="tabla-asesores-directorio"
             etiqueta="Asesores"
             claveFila={(fila) => `${fila.id}-${fila.idAsignacion ?? "sin"}`}
             filas={filtrados}
@@ -409,35 +468,28 @@ export function PaginaAsesores() {
               {
                 clave: "advisor",
                 encabezado: "Asesor",
+                className: "asesores__nombre",
                 renderizar: (fila) => (
-                  <div className="identity">
-                    <span className="avatar avatar--sm">{iniciales(fila.nombre)}</span>
-                    <div>
-                      <strong>{fila.nombre}</strong>
-                      <small>Doc. {fila.id}</small>
-                    </div>
-                  </div>
+                  <IdentidadAgente nombre={fila.nombre} documento={fila.id} foto={fila.foto} />
                 ),
               },
               {
-                clave: "contact",
-                encabezado: "Contacto",
+                clave: "phone",
+                encabezado: "Teléfono",
+                className: "asesores__telefono",
                 renderizar: (fila) => (
                   <div className="stack">
-                    <span>{fila.correo}</span>
-                    <small className="muted">{fila.telefono}</small>
+                    <span>{fila.telefono}</span>
+                    <small className="muted">{fila.telefonoAlternativo ?? "Sin teléfono alternativo"}</small>
                   </div>
                 ),
               },
-              { clave: "address", encabezado: "Dirección", renderizar: (fila) => fila.direccion },
-              {
-                clave: "campaign",
-                encabezado: "Campaña",
-                renderizar: (fila) => fila.campana ?? <span className="muted">Sin asignar</span>,
-              },
+              { clave: "email", encabezado: "Gmail", className: "asesores__gmail", renderizar: (fila) => fila.correo || "Sin correo" },
+              { clave: "address", encabezado: "Dirección", className: "asesores__direccion", renderizar: (fila) => fila.direccion },
               {
                 clave: "actions",
                 encabezado: "Acciones",
+                className: "asesores__acciones",
                 renderizar: (fila) => (
                   <div className="row-actions">
                     <Boton
@@ -539,13 +591,7 @@ export function PaginaAsesores() {
                 clave: "advisor",
                 encabezado: "Agente",
                 renderizar: (fila) => (
-                  <div className="identity">
-                    <span className="avatar avatar--sm">{iniciales(fila.nombre)}</span>
-                    <div>
-                      <strong>{fila.nombre}</strong>
-                      <small>Doc. {fila.id}</small>
-                    </div>
-                  </div>
+                  <IdentidadAgente nombre={fila.nombre} documento={fila.id} foto={fila.foto} />
                 ),
               },
               {
@@ -600,12 +646,27 @@ export function PaginaAsesores() {
                 <p>Documento {detalleAgente.id}</p>
               </div>
             </div>
-            <div className="detail-grid advisor-detail-grid">
-              {informacionDetalle.map((elemento) => (
-                <div key={elemento.etiqueta}>
-                  <span className="detail-label">{elemento.etiqueta}</span>
-                  <p>{elemento.valor}</p>
-                </div>
+            <div className="advisor-detail">
+              {seccionesDetalle.map((seccion) => (
+                <section
+                  key={seccion.titulo}
+                  className={`advisor-detail__section advisor-detail__section--${seccion.tono}`}
+                >
+                  <h4 className="advisor-detail__title">{seccion.titulo}</h4>
+                  <ul className="advisor-detail__list">
+                    {seccion.datos.map((dato) => (
+                      <li key={dato.etiqueta} className="advisor-detail__item">
+                        <span className="advisor-detail__icon" aria-hidden="true">
+                          <Icono nombre={dato.icono} />
+                        </span>
+                        <div className="advisor-detail__copy">
+                          <span className="advisor-detail__label">{dato.etiqueta}</span>
+                          <p className="advisor-detail__value">{dato.valor}</p>
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
               ))}
             </div>
           </>
@@ -633,8 +694,10 @@ export function PaginaAsesores() {
             etiqueta="Documento de identidad"
             id="advisor-id"
             valor={formulario.id}
-            onChange={(evento) => actualizar("id", evento.target.value)}
+            onChange={(evento) => actualizar("id", limpiarDocumento(evento.target.value))}
             maxLength={11}
+            error={erroresCampos.id}
+            ayuda="Máximo 11 caracteres, sin espacios."
             disabled={Boolean(editando)}
             obligatorio
           />
@@ -645,6 +708,7 @@ export function PaginaAsesores() {
             onChange={(evento) => actualizar("idTipoDocumento", evento.target.value)}
             opciones={(catalogos?.tiposDocumento ?? []).map((elemento) => ({ valor: String(elemento.id), etiqueta: elemento.nombre }))}
             marcador="Selecciona"
+            error={erroresCampos.idTipoDocumento}
             obligatorio
           />
           <CampoTexto
@@ -653,6 +717,7 @@ export function PaginaAsesores() {
             valor={formulario.nombre}
             onChange={(evento) => actualizar("nombre", evento.target.value)}
             maxLength={60}
+            error={erroresCampos.nombre}
             obligatorio
           />
           <CampoTexto
@@ -662,30 +727,48 @@ export function PaginaAsesores() {
             valor={formulario.correo}
             onChange={(evento) => actualizar("correo", evento.target.value)}
             maxLength={100}
+            error={erroresCampos.correo}
             obligatorio
           />
           <CampoTexto
             etiqueta="Teléfono principal"
             id="advisor-phone"
             valor={formulario.telefono}
-            onChange={(evento) => actualizar("telefono", evento.target.value)}
+            onChange={(evento) => actualizar("telefono", soloDigitos(evento.target.value))}
             inputMode="numeric"
+            pattern="\d{10}"
+            minLength={10}
             maxLength={10}
+            title="Debe tener 10 dígitos numéricos"
+            ayuda="10 dígitos numéricos."
+            error={erroresCampos.telefono}
             obligatorio
           />
           <CampoTexto
             etiqueta="Teléfono alternativo"
             id="advisor-phone-alt"
             valor={formulario.telefonoAlternativo}
-            onChange={(evento) => actualizar("telefonoAlternativo", evento.target.value)}
+            onChange={(evento) => actualizar("telefonoAlternativo", soloDigitos(evento.target.value))}
             inputMode="numeric"
+            pattern="\d{10}"
+            minLength={10}
             maxLength={10}
+            title="Debe tener 10 dígitos numéricos"
+            ayuda="10 dígitos numéricos."
+            error={erroresCampos.telefonoAlternativo}
           />
           <CampoSeleccion
             etiqueta="Departamento"
             id="advisor-department"
             valor={formulario.idDepartamento}
-            onChange={(evento) => setFormulario({ ...formulario, idDepartamento: evento.target.value, idMunicipio: "", idBarrio: "" })}
+            onChange={(evento) => {
+              setFormulario({ ...formulario, idDepartamento: evento.target.value, idMunicipio: "", idBarrio: "" });
+              setErroresCampos((actual) => {
+                const copia = { ...actual };
+                delete copia.idBarrio;
+                return copia;
+              });
+            }}
             opciones={departamentos.map((elemento) => ({ valor: String(elemento.id), etiqueta: elemento.nombre }))}
             marcador="Selecciona"
           />
@@ -693,7 +776,14 @@ export function PaginaAsesores() {
             etiqueta="Municipio"
             id="advisor-municipality"
             valor={formulario.idMunicipio}
-            onChange={(evento) => setFormulario({ ...formulario, idMunicipio: evento.target.value, idBarrio: "" })}
+            onChange={(evento) => {
+              setFormulario({ ...formulario, idMunicipio: evento.target.value, idBarrio: "" });
+              setErroresCampos((actual) => {
+                const copia = { ...actual };
+                delete copia.idBarrio;
+                return copia;
+              });
+            }}
             opciones={municipios.map((elemento) => ({ valor: String(elemento.id), etiqueta: elemento.nombre }))}
             marcador="Selecciona"
           />
@@ -704,6 +794,7 @@ export function PaginaAsesores() {
             onChange={(evento) => actualizar("idBarrio", evento.target.value)}
             opciones={barrios.map((elemento) => ({ valor: String(elemento.id), etiqueta: elemento.nombre }))}
             marcador="Selecciona"
+            error={erroresCampos.idBarrio}
             obligatorio
           />
           <CampoTexto
@@ -712,7 +803,10 @@ export function PaginaAsesores() {
             type="password"
             valor={formulario.contrasena}
             onChange={(evento) => actualizar("contrasena", evento.target.value)}
+            minLength={6}
             maxLength={60}
+            error={erroresCampos.contrasena}
+            ayuda="Mínimo 6 caracteres."
             obligatorio={!editando}
           />
           <CampoTexto
@@ -721,6 +815,7 @@ export function PaginaAsesores() {
             valor={formulario.direccion}
             onChange={(evento) => actualizar("direccion", evento.target.value)}
             maxLength={60}
+            error={erroresCampos.direccion}
             obligatorio
           />
           <CampoTexto
@@ -729,6 +824,7 @@ export function PaginaAsesores() {
             valor={formulario.foto}
             onChange={(evento) => actualizar("foto", evento.target.value)}
             maxLength={500}
+            error={erroresCampos.foto}
           />
           {erroresFormulario.length > 0 && (
             <ul className="form-errors" role="alert">

@@ -1,5 +1,154 @@
 /* Estilos específicos de páginas y secciones */
 
+/* Tabla de asesores sin campaña y con columnas ajustadas al contenido */
+.tabla-asesores-directorio .data-table {
+  width: 100%;
+  table-layout: fixed;
+}
+
+/* Ancho disponible para foto, nombre y documento del asesor */
+.tabla-asesores-directorio .data-table .asesores__nombre {
+  width: 28%;
+}
+
+/* Ancho de la columna de teléfonos del asesor */
+.tabla-asesores-directorio .data-table .asesores__telefono {
+  width: 20%;
+}
+
+/* Ancho y ajuste del correo del asesor */
+.tabla-asesores-directorio .data-table .asesores__gmail {
+  width: 22%;
+  overflow-wrap: anywhere;
+}
+
+/* Ancho y ajuste de direcciones largas */
+.tabla-asesores-directorio .data-table .asesores__direccion {
+  width: 18%;
+  overflow-wrap: anywhere;
+}
+
+/* Alineación de los iconos de acción */
+.tabla-asesores-directorio .data-table .asesores__acciones {
+  width: 12%;
+  text-align: center;
+}
+
+/* Centra los iconos dentro de la columna de acciones */
+.tabla-asesores-directorio .asesores__acciones .row-actions {
+  justify-content: center;
+}
+
+/* Evita que nombres extensos se junten con el documento */
+.advisor-identity {
+  min-width: 0;
+  align-items: flex-start;
+}
+
+/* Coloca el documento debajo del nombre del asesor */
+.advisor-identity__copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+/* Envuelve nombres extensos dentro de su columna */
+.advisor-identity__copy strong {
+  display: block;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Mantiene unido el documento en la línea inferior */
+.advisor-identity__copy small {
+  display: block;
+  white-space: nowrap;
+}
+
+/* Identidad de agente reutilizable en tablas */
+.agent-identity {
+  align-items: center;
+  min-width: 0;
+}
+
+/* Foto del agente como botón para ampliarla */
+.agent-identity__photo {
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  transition: box-shadow 0.18s ease;
+}
+
+/* Resalta la foto al pasar el cursor o enfocarla */
+.agent-identity__photo:hover,
+.agent-identity__photo:focus-visible {
+  box-shadow: 0 0 0 3px var(--primary-soft);
+}
+
+/* Recorta nombres extensos en las tablas con agentes */
+.agent-identity__copy strong {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow-wrap: normal;
+}
+
+/* Fondo oscuro del visor circular de la foto */
+.photo-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 2100;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgba(4, 7, 13, 0.78);
+  backdrop-filter: blur(4px);
+}
+
+/* Contenedor del círculo ampliado, sin caja visible */
+.photo-lightbox__content {
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+
+/* Foto ampliada recortada en círculo */
+.photo-lightbox__image {
+  width: min(72vw, 72vh);
+  height: min(72vw, 72vh);
+  border-radius: 50%;
+  object-fit: cover;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+}
+
+/* Botón para cerrar la foto ampliada, separado del borde del círculo */
+.photo-lightbox__close {
+  position: absolute;
+  top: 8%;
+  right: 8%;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #ffffff;
+  color: var(--ink);
+  line-height: 1;
+  cursor: pointer;
+  transform: translate(50%, -50%);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
+}
+
+/* Tamaño del icono de cierre */
+.photo-lightbox__close svg {
+  width: 18px;
+  height: 18px;
+}
+
 /* Tabla de tipificaciones a todo el ancho, con columnas proporcionadas */
 .tabla-tipificaciones .data-table {
   width: 100%;
@@ -32,6 +181,686 @@
 .tabla-tipificaciones .data-table .tipificaciones__acciones {
   width: 12%;
   text-align: center;
+}
+
+/* Fila del buscador y el contador dentro del contenedor de campañas */
+.campaign-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+/* Mantiene la búsqueda de campañas en un ancho cómodo */
+.campaign-toolbar .search-box {
+  flex: 0 1 560px;
+  min-width: min(420px, 100%);
+}
+
+/* Alinea el contador al extremo derecho del buscador */
+.campaign-toolbar__count {
+  margin-left: auto;
+}
+
+/* Grilla adaptable de tarjetas de campaña */
+.campaigns-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+  gap: 20px;
+}
+
+/* Tarjeta con fechas, avance y accesos rápidos */
+.campaign-card {
+  min-width: 0;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+  transition: border-color 0.2s, box-shadow 0.2s, transform 0.2s;
+}
+
+/* Realce sutil de la tarjeta al pasar el puntero */
+.campaign-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--primary-border);
+  box-shadow: 0 10px 24px rgba(37, 99, 235, 0.08);
+}
+
+/* Cabecera de identidad y edición de campaña */
+.campaign-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+/* Agrupa icono y texto sin desbordar nombres largos */
+.campaign-identity {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+/* Icono de identidad de campaña */
+.campaign-icon {
+  display: inline-flex;
+  flex: 0 0 42px;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+/* Tamaño del icono de campaña */
+.campaign-icon svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* Permite truncar o envolver los datos de identidad */
+.campaign-identity-copy {
+  min-width: 0;
+}
+
+/* Línea de contexto y código de campaña */
+.campaign-kicker-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-bottom: 3px;
+}
+
+/* Texto que identifica el tipo de tarjeta */
+.campaign-eyebrow {
+  color: var(--muted-soft);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.7px;
+  text-transform: uppercase;
+}
+
+/* Código de campaña */
+.campaign-code {
+  color: var(--primary);
+  font-size: 10px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Nombre de campaña con soporte para nombres extensos */
+.campaign-identity-copy h3 {
+  color: var(--ink-strong);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+/* Botón de edición en la esquina de la tarjeta */
+.campaign-more {
+  flex: 0 0 36px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface-alt);
+  color: var(--ink-soft);
+}
+
+/* Realce de foco y hover para la edición de campaña */
+.campaign-more:hover {
+  border-color: var(--primary-border);
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+/* Periodo de vigencia y días restantes */
+.campaign-date-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 17px;
+  padding: 10px 12px;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius);
+  background: var(--surface-alt);
+}
+
+/* Fechas de inicio y final en una línea */
+.campaign-dates {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  color: var(--ink-soft);
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+/* Icono del periodo de campaña */
+.campaign-dates svg {
+  flex: 0 0 15px;
+  width: 15px;
+  height: 15px;
+  color: var(--muted-soft);
+}
+
+/* Separador visual entre las fechas */
+.campaign-date-arrow {
+  color: var(--primary);
+  font-weight: 700;
+}
+
+/* Insignia de tiempo restante */
+.campaign-days-remaining {
+  flex: 0 0 auto;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--green-soft);
+  color: var(--green-text);
+  font-size: 10px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* Insignia de campañas próximas a vencer o vencidas */
+.campaign-days-remaining--warning {
+  background: var(--warning-soft);
+  color: var(--warning);
+}
+
+/* Etiqueta y porcentaje de avance de vigencia */
+.campaign-progress-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 7px;
+  color: var(--muted-soft);
+  font-size: 11px;
+}
+
+/* Énfasis del porcentaje de avance */
+.campaign-progress-meta strong {
+  color: var(--ink-strong);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Barra semántica de avance temporal */
+.campaign-progress-bar {
+  display: block;
+  width: 100%;
+  height: 8px;
+  margin: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 999px;
+  background: var(--line);
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+/* Fondo de la barra de avance en WebKit */
+.campaign-progress-bar::-webkit-progress-bar {
+  border-radius: 999px;
+  background: var(--line);
+}
+
+/* Progreso de campaña en WebKit */
+.campaign-progress-bar::-webkit-progress-value {
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--primary), var(--green));
+}
+
+/* Progreso de campaña en Firefox */
+.campaign-progress-bar::-moz-progress-bar {
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--primary), var(--green));
+}
+
+/* Acciones de tipificaciones y documento al pie de la tarjeta */
+.campaign-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line-soft);
+}
+
+/* Acceso a las tipificaciones de una campaña */
+.campaign-tipifications,
+.campaign-pdf {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 6px 10px;
+  border: 1px solid var(--primary-border);
+  border-radius: 10px;
+  background: var(--primary-soft);
+  color: var(--primary-strong);
+  font-size: 12px;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+/* Resumen de tipificaciones dentro del formulario de campaña */
+.typifications-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 14px 16px;
+  border: 1px solid var(--primary-border);
+  border-radius: var(--radius);
+  background: linear-gradient(120deg, #f5f9ff 0%, #f7f5ff 100%);
+}
+
+/* Título del resumen de tipificaciones */
+.typifications-summary__title {
+  display: block;
+  margin-bottom: 4px;
+  color: #243b67;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+}
+
+/* Texto con la cantidad seleccionada */
+.typifications-summary__copy {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+/* Texto de ayuda del modal de asignación */
+.typifications-help {
+  margin-bottom: 16px;
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+/* Columnas de tipificaciones disponibles y asignadas */
+.typifications-assignment {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+/* Columna de tipificaciones */
+.typification-column {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface-alt);
+}
+
+/* Fondo azul de las tipificaciones disponibles */
+.typification-column--available {
+  border-color: var(--primary-border);
+  background: #f4f8ff;
+}
+
+/* Fondo verde de las tipificaciones asignadas */
+.typification-column--assigned {
+  border-color: #bfe8dc;
+  background: #f0fbf8;
+}
+
+/* Encabezado con nombre y contador de la columna */
+.typification-column__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 46px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.82);
+  color: #33466d;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+}
+
+/* Encabezado verde de la columna asignada */
+.typification-column--assigned .typification-column__header {
+  border-bottom-color: #d3eee6;
+  color: #286957;
+}
+
+/* Contador de tarjetas de la columna */
+.typification-column__count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 22px;
+  padding: 0 7px;
+  border-radius: 999px;
+  background: var(--primary-soft);
+  color: var(--primary-strong);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+/* Contador verde de la columna asignada */
+.typification-column--assigned .typification-column__count {
+  background: var(--green-soft);
+  color: var(--green-text);
+}
+
+/* Zona que recibe las tarjetas arrastradas */
+.typification-dropzone {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  min-height: 220px;
+  max-height: 42vh;
+  padding: 12px;
+  overflow-y: auto;
+  transition: background 0.18s ease, box-shadow 0.18s ease;
+}
+
+/* Resalta la zona mientras se arrastra encima */
+.typification-dropzone--active {
+  background: #eaf0ff;
+  box-shadow: inset 0 0 0 2px #9db5f5;
+}
+
+/* Resalta en verde la zona asignada mientras se arrastra */
+.typification-column--assigned .typification-dropzone--active {
+  background: #e5f8f1;
+  box-shadow: inset 0 0 0 2px #8ed8c2;
+}
+
+/* Mensaje cuando una columna no tiene tarjetas */
+.typification-dropzone__empty {
+  padding: 20px 10px;
+  color: var(--muted-soft);
+  font-size: 12px;
+  text-align: center;
+}
+
+/* Tarjeta arrastrable de tipificación */
+.typification-chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 9px 11px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+  cursor: grab;
+}
+
+/* Atenúa la tarjeta mientras se arrastra */
+.typification-chip--dragging {
+  opacity: 0.45;
+  cursor: grabbing;
+}
+
+/* Nombre de la tipificación */
+.typification-chip__name {
+  flex: 1;
+  min-width: 0;
+  color: var(--ink-strong);
+  font-size: 12px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+/* Insignia del estado de la tipificación */
+.typification-chip__status {
+  flex: 0 0 auto;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 9px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* Color verde del estado efectivo */
+.typification-chip__status--effective {
+  background: #e4f7ee;
+  color: #16734a;
+}
+
+/* Color ámbar del estado en proceso */
+.typification-chip__status--progress {
+  background: #fff1da;
+  color: #9a5d00;
+}
+
+/* Color rojo del estado sin gestión */
+.typification-chip__status--unmanaged {
+  background: #ffe5e8;
+  color: #a52a3a;
+}
+
+/* Botón + o × para mover la tipificación */
+.typification-chip__action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 26px;
+  width: 26px;
+  height: 26px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--surface-alt);
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+}
+
+/* Realce verde del botón para asignar */
+.typification-chip__action--assign:hover {
+  border-color: #bbf7d0;
+  background: #f0fdf4;
+  color: #15803d;
+}
+
+/* Realce rojo del botón para quitar */
+.typification-chip__action--remove:hover {
+  border-color: #fecaca;
+  background: #fef2f2;
+  color: #b91c1c;
+}
+
+/* Borde azul de la primera variante de color */
+.typification-chip--color-1 {
+  border-left: 3px solid #93c5fd;
+}
+
+/* Borde cian de la segunda variante de color */
+.typification-chip--color-2 {
+  border-left: 3px solid #67e8f9;
+}
+
+/* Borde verde de la tercera variante de color */
+.typification-chip--color-3 {
+  border-left: 3px solid #6ee7b7;
+}
+
+/* Borde violeta de la cuarta variante de color */
+.typification-chip--color-4 {
+  border-left: 3px solid #c4b5fd;
+}
+
+/* Borde índigo de la quinta variante de color */
+.typification-chip--color-5 {
+  border-left: 3px solid #a5b4fc;
+}
+
+/* Borde turquesa de la sexta variante de color */
+.typification-chip--color-6 {
+  border-left: 3px solid #5eead4;
+}
+
+/* Contador de seleccionadas a la izquierda del pie */
+.typifications-assignment__count {
+  margin-right: auto;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* Zona para arrastrar o elegir el PDF de la campaña */
+.campaign-file-dropzone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 18px 16px;
+  border: 1.5px dashed var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--surface-alt);
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+}
+
+/* Resalta la zona al pasar el cursor o arrastrar el PDF */
+.campaign-file-dropzone:hover,
+.campaign-file-dropzone--active {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+  box-shadow: 0 0 0 4px var(--primary-soft);
+}
+
+/* Círculo con el icono de carga del PDF */
+.campaign-file-dropzone__icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+/* Tamaño del icono de carga del PDF */
+.campaign-file-dropzone__icon svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* Nombre o texto principal de la zona del PDF */
+.campaign-file-dropzone strong {
+  max-width: 100%;
+  color: var(--ink-strong);
+  font-size: 13px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+/* Texto de apoyo con el formato permitido */
+.campaign-file-dropzone small {
+  color: var(--muted);
+  font-size: 11.5px;
+}
+
+/* Botón visual para abrir el selector de archivos */
+.campaign-file-dropzone__action {
+  margin-top: 6px;
+  padding: 6px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--primary);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* Cursor y transición de la acción de tipificaciones */
+.campaign-tipifications {
+  cursor: pointer;
+  transition: background-color 0.2s, border-color 0.2s;
+}
+
+/* Realce de la acción de tipificaciones */
+.campaign-tipifications:hover {
+  border-color: var(--primary-border);
+  background: #dbeafe;
+}
+
+/* Icono de la acción de tipificaciones */
+.campaign-tipifications svg {
+  flex: 0 0 14px;
+  width: 14px;
+  height: 14px;
+}
+
+/* Énfasis del número de tipificaciones */
+.campaign-tipifications strong {
+  color: inherit;
+  font-size: inherit;
+}
+
+/* Enlace de guía PDF disponible */
+.campaign-pdf-active {
+  border-color: #a7f3d0;
+  background: var(--green-soft);
+  color: var(--green-text);
+  font-weight: 600;
+}
+
+/* Hover de guía PDF disponible */
+.campaign-pdf-active:hover {
+  background: #d1fae5;
+}
+
+/* Estado visual cuando falta el PDF */
+.campaign-pdf-empty {
+  border-style: dashed;
+  border-color: var(--line-strong);
+  background: var(--surface-alt);
+  color: var(--muted-soft);
+}
+
+/* Estado vacío de campañas */
+.campaigns-empty {
+  padding: 30px 16px;
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius);
+  color: var(--muted-soft);
+  text-align: center;
+}
+
+/* Reduce movimiento de tarjetas si el usuario lo solicita */
+@media (prefers-reduced-motion: reduce) {
+  .campaign-card,
+  .campaign-tipifications {
+    transition: none;
+  }
+
+  .campaign-card:hover {
+    transform: none;
+  }
 }
 
 /* Rejilla de métricas del panel */
@@ -76,6 +905,347 @@
   margin-top: 8px;
   color: #ffffff;
   font-size: 24px;
+}
+
+/* Filtros de fecha y agente del panel de indicadores */
+.indicator-filters {
+  margin-bottom: 18px;
+}
+
+/* Mantiene los campos de fecha con ancho consistente */
+.indicator-filters .field {
+  flex: 0 0 180px;
+}
+
+/* Buscador de agente flexible junto a las fechas */
+.indicator-agent-filter {
+  flex: 1 1 320px;
+  min-width: min(280px, 100%);
+}
+
+/* Contador a la derecha, separado de los filtros y de la tabla */
+.list-count {
+  margin: 14px 0 18px;
+  text-align: right;
+}
+
+/* Tabla de indicadores a todo el ancho con columnas proporcionadas */
+.tabla-indicadores .data-table {
+  width: 100%;
+  table-layout: fixed;
+}
+
+/* Ancho de la fecha en la tabla de indicadores */
+.tabla-indicadores .data-table .indicadores__fecha {
+  width: 13%;
+}
+
+/* Ancho y ajuste del nombre de agente */
+.tabla-indicadores .data-table .indicadores__agente {
+  width: 20%;
+}
+
+/* Ancho de la columna de llamadas realizadas */
+.tabla-indicadores .data-table .indicadores__llamadas {
+  width: 16%;
+}
+
+/* Ancho de cada duración de turno */
+.tabla-indicadores .data-table .indicadores__duracion {
+  width: 16%;
+}
+
+/* Ancho de la columna TMO */
+.tabla-indicadores .data-table .indicadores__tmo {
+  width: 10%;
+}
+
+/* Ancho de la columna Acciones */
+.tabla-indicadores .data-table .indicadores__acciones {
+  width: 9%;
+}
+
+/* Alinea valores numéricos y acciones bajo sus encabezados */
+.tabla-indicadores .data-table .indicadores__llamadas,
+.tabla-indicadores .data-table .indicadores__duracion,
+.tabla-indicadores .data-table .indicadores__tmo,
+.tabla-indicadores .data-table .indicadores__acciones {
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Nombre e identificación del agente en líneas separadas */
+.indicator-agent-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+/* Envuelve nombres de agente extensos */
+.indicator-agent-cell strong {
+  overflow-wrap: anywhere;
+}
+
+/* Tono secundario para el código del agente */
+.indicator-agent-cell small {
+  color: var(--muted-soft);
+}
+
+/* Secciones de la ficha detallada del indicador */
+.indicator-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* Agrupa encabezados y contenidos del detalle */
+.indicator-detail-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* Título azul de cada sección sin alterar la tipografía existente */
+.indicator-detail-section h3 {
+  color: var(--primary-strong);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+/* Separa las secciones del detalle con una línea fina */
+.indicator-detail-section:not(:last-child) {
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--line);
+}
+
+/* Fecha y código/nombre del agente como en la ficha anterior */
+.indicator-detail-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+/* Fecha en tono secundario sin cambiar su tamaño */
+.indicator-detail-meta p {
+  color: var(--muted-soft);
+}
+
+/* Identificación del agente en tono principal */
+.indicator-detail-meta strong {
+  color: var(--ink-strong);
+}
+
+/* Tiempos del turno en tarjetas equilibradas */
+.indicator-detail-times {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+/* Tarjeta de duración del detalle */
+.indicator-detail-times > div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px;
+  border: 1px solid var(--primary-border);
+  border-radius: var(--radius-sm);
+  background: #f6f9ff;
+}
+
+/* Valor azul de duración dentro del detalle */
+.indicator-detail-times strong {
+  color: var(--primary-strong);
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Etiqueta de duración dentro del detalle */
+.indicator-detail-times small {
+  color: var(--muted-soft);
+  font-size: 11px;
+}
+
+/* Encabezado y contador de tipificaciones del agente */
+.indicator-detail-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+/* Total de tipificaciones en una insignia azul clara */
+.indicator-detail-heading > span {
+  padding: 6px 12px;
+  border: 1px solid var(--primary-border);
+  border-radius: 999px;
+  background: var(--primary-soft);
+  color: var(--primary-strong);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* Lista de tipificaciones del detalle */
+.indicator-typification-list {
+  display: grid;
+  gap: 8px;
+}
+
+/* Tarjeta clara para cada tipificación utilizada */
+.indicator-typification-list li {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--primary-border);
+  border-radius: var(--radius-sm);
+  background: #f7faff;
+}
+
+/* Alinea nombre y estado de la tipificación */
+.indicator-typification-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+/* Nombre de tipificación sin desbordamiento */
+.indicator-typification-heading strong {
+  color: var(--ink-strong);
+  overflow-wrap: anywhere;
+}
+
+/* Insignia del estado de una tipificación */
+.indicator-typification-status {
+  flex: 0 0 auto;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* Estado efectivo en verde */
+.indicator-typification-status--effective {
+  background: var(--green-soft);
+  color: var(--green-text);
+}
+
+/* Estado en proceso en naranja */
+.indicator-typification-status--in-progress {
+  background: var(--warning-soft);
+  color: var(--warning);
+}
+
+/* Estado sin gestión en rojo suave */
+.indicator-typification-status--unmanaged {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+/* Alinea el conteo y el porcentaje de gestiones */
+.indicator-typification-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--muted-soft);
+  font-size: 12px;
+}
+
+/* Énfasis del porcentaje total */
+.indicator-typification-summary strong {
+  color: var(--muted-soft);
+  font-size: 12px;
+}
+
+/* Barra azul del porcentaje de tipificación */
+.indicator-typification-progress {
+  display: block;
+  width: 100%;
+  height: 6px;
+  margin: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 999px;
+  background: var(--line);
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+/* Fondo de progreso de tipificación en WebKit */
+.indicator-typification-progress::-webkit-progress-bar {
+  border-radius: 999px;
+  background: var(--line);
+}
+
+/* Valor de progreso azul en WebKit */
+.indicator-typification-progress::-webkit-progress-value {
+  border-radius: 999px;
+  background: var(--primary);
+}
+
+/* Valor de progreso azul en Firefox */
+.indicator-typification-progress::-moz-progress-bar {
+  border-radius: 999px;
+  background: var(--primary);
+}
+
+/* Limita el ancho de las fechas y reserva espacio para el filtro de agente */
+.times-filters .field {
+  flex: 0 1 220px;
+  width: 220px;
+  max-width: 220px;
+  min-width: 180px;
+}
+
+/* Buscador de agente flexible dentro del panel de filtros */
+.times-agent-filter {
+  flex: 1.2 1 360px;
+  min-width: min(320px, 100%);
+}
+
+/* Filtros del historial alineados con la cápsula de búsqueda */
+.history-filters {
+  align-items: flex-end;
+}
+
+/* Limita el ancho de las fechas para que la búsqueda conserve su espacio */
+.history-filters .field {
+  flex: 0 1 220px;
+  width: 220px;
+  max-width: 220px;
+}
+
+/* Organiza el nombre y el documento del usuario en la tabla */
+.time-agent-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+/* Permite ajustar nombres largos en la tabla de tiempos */
+.time-agent-cell strong {
+  overflow-wrap: anywhere;
+}
+
+/* Estilo secundario del documento del usuario */
+.time-agent-cell small {
+  color: var(--muted-soft);
+}
+
+/* Resalta en verde la jornada que continúa abierta */
+.session-open {
+  display: inline-block;
+  padding: 4px 7px;
+  border: 1px solid #6ee7b7;
+  border-radius: 3px;
+  background: #ecfdf5;
+  color: #059669;
+  font-size: 12px;
+  font-weight: 700;
 }
 
 /* Tarjeta de métrica con icono a la izquierda */
@@ -196,6 +1366,151 @@
   font-size: 13px;
 }
 
+/* Encabezado de la ficha del contacto */
+.contact-profile {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+/* Avatar genérico del contacto */
+.contact-profile__avatar {
+  display: grid;
+  place-items: center;
+  flex: 0 0 56px;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+/* Tamaño del icono del avatar */
+.contact-profile__avatar svg {
+  width: 26px;
+  height: 26px;
+}
+
+/* Nombre y código del encabezado del contacto */
+.contact-profile__heading h3 {
+  color: var(--ink-strong);
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.contact-profile__heading p {
+  margin-top: 2px;
+  color: var(--muted-soft);
+  font-size: 12.5px;
+}
+
+/* Ficha del agente en dos columnas con separador central */
+.advisor-detail {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-top: 1px solid var(--line-soft);
+}
+
+/* Columna de datos de la ficha */
+.advisor-detail__section {
+  padding: 20px 24px 8px 0;
+}
+
+/* Línea divisoria entre contacto y ubicación */
+.advisor-detail__section + .advisor-detail__section {
+  padding-right: 0;
+  padding-left: 24px;
+  border-left: 1px solid var(--line-soft);
+}
+
+/* Título de cada sección de la ficha */
+.advisor-detail__title {
+  margin-bottom: 18px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+}
+
+/* Color azul del título de contacto */
+.advisor-detail__section--blue .advisor-detail__title {
+  color: var(--primary);
+}
+
+/* Color verde del título de ubicación */
+.advisor-detail__section--green .advisor-detail__title {
+  color: var(--green-text);
+}
+
+/* Lista vertical de datos de la ficha */
+.advisor-detail__list {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+/* Dato con icono circular y textos */
+.advisor-detail__item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+/* Círculo del icono del dato */
+.advisor-detail__icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 36px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+/* Círculo verde para los datos de ubicación */
+.advisor-detail__section--green .advisor-detail__icon {
+  background: var(--green-soft);
+  color: var(--green-text);
+}
+
+/* Tamaño del icono dentro del círculo */
+.advisor-detail__icon svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* Textos del dato */
+.advisor-detail__copy {
+  min-width: 0;
+}
+
+/* Etiqueta gris del dato */
+.advisor-detail__label {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+/* Valor en negrita del dato */
+.advisor-detail__value {
+  color: var(--ink-strong);
+  font-size: 13.5px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+/* Observaciones a todo el ancho de la ficha del contacto */
+.advisor-detail__observations {
+  grid-column: 1 / -1;
+  margin-top: 16px;
+  padding: 14px 16px;
+  border: 1px solid #cdeee2;
+  border-radius: var(--radius);
+  background: #f2fcf8;
+}
+
 /* Bloque de información del cliente similar a la ficha original */
 .detail-grid {
   display: grid;
@@ -205,14 +1520,6 @@
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--surface-alt);
-}
-
-/* Centra la ficha del agente y ajusta sus columnas al ancho real del contenido */
-.detail-grid.advisor-detail-grid {
-  width: fit-content;
-  max-width: 100%;
-  grid-template-columns: max-content max-content;
-  margin-inline: auto;
 }
 
 /* Centra la ficha completa del contacto y mantiene columnas legibles */
@@ -232,6 +1539,166 @@
 /* Mantiene Nuevo contacto alineado al extremo derecho */
 .contact-actions__new {
   margin-left: auto;
+}
+
+/* Contenedor de la zona de carga y del archivo elegido */
+.upload-files {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* Zona para elegir o arrastrar el archivo CSV */
+.upload-dropzone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 30px 24px;
+  border: 1.5px dashed var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--surface-alt);
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+}
+
+/* Resalta la zona al pasar el cursor o arrastrar un archivo */
+.upload-dropzone:hover,
+.upload-dropzone--active {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+  box-shadow: 0 0 0 4px var(--primary-soft);
+}
+
+/* Icono circular de la zona de carga */
+.upload-dropzone__icon {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  margin-bottom: 4px;
+  border-radius: 50%;
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+/* Tamaño del icono de carga */
+.upload-dropzone__icon svg {
+  width: 24px;
+  height: 24px;
+}
+
+/* Título de la zona de carga */
+.upload-dropzone__title {
+  color: var(--ink-strong);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+/* Texto de apoyo de la zona de carga */
+.upload-dropzone__hint {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* Botón visual dentro de la zona de carga */
+.upload-dropzone__action {
+  margin-top: 8px;
+  padding: 8px 18px;
+  border-radius: var(--radius-sm);
+  background: var(--primary);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* Tarjeta del archivo seleccionado */
+.upload-file {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+
+/* Icono del archivo seleccionado */
+.upload-file__icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 38px;
+  width: 38px;
+  height: 38px;
+  border-radius: var(--radius-sm);
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+/* Tamaño del icono del archivo */
+.upload-file__icon svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* Nombre y peso del archivo en columna */
+.upload-file__info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+/* Nombre del archivo recortado si es muy largo */
+.upload-file__name {
+  color: var(--ink-strong);
+  font-size: 13px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Peso del archivo */
+.upload-file__size {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+/* Botón para quitar el archivo */
+.upload-file__remove {
+  display: grid;
+  place-items: center;
+  flex: 0 0 32px;
+  width: 32px;
+  height: 32px;
+  margin-left: auto;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease;
+}
+
+/* Cambia el color del botón quitar al pasar el cursor */
+.upload-file__remove:hover {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+/* Icono del botón quitar */
+.upload-file__remove svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* Nota del formato permitido */
+.upload-files__hint {
+  color: var(--muted-soft);
+  font-size: 12px;
+  text-align: center;
 }
 
 .detail-label {
@@ -595,6 +2062,209 @@
   font-size: 12.5px;
 }
 
+/* Barra con buscador y filtros rápidos de agentes */
+.panel-agents__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 24px;
+}
+
+/* Buscador de agentes alineado con las píldoras */
+.panel-agents__search {
+  flex: 1 1 260px;
+  min-width: 0;
+  max-width: 380px;
+}
+
+/* Grupo de píldoras de filtro por estado */
+.panel-agents__filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-left: auto;
+}
+
+/* Píldora de filtro de estado */
+.panel-agents__filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink-soft);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.18s ease, background 0.18s ease, color 0.18s ease;
+}
+
+/* Resalta la píldora activa y el paso del cursor */
+.panel-agents__filter:hover,
+.panel-agents__filter--active {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+  color: var(--primary-strong);
+}
+
+/* Contador dentro de la píldora */
+.panel-agents__filter-count {
+  min-width: 20px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--surface-alt);
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+  text-align: center;
+}
+
+/* Contador resaltado cuando la píldora está activa */
+.panel-agents__filter--active .panel-agents__filter-count {
+  background: var(--primary);
+  color: #ffffff;
+}
+
+/* Punto indicador del estado */
+.panel-agents__dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  flex: 0 0 8px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+/* Color verde del estado en línea */
+.panel-agents__dot--online,
+.panel-agents__status--online .panel-agents__dot {
+  background: #00a86b;
+}
+
+/* Color ámbar del estado en pausa */
+.panel-agents__dot--pause,
+.panel-agents__status--pause .panel-agents__dot {
+  background: #db570a;
+}
+
+/* Color rojo del estado desconectado */
+.panel-agents__dot--offline,
+.panel-agents__status--offline .panel-agents__dot {
+  background: #ef4444;
+}
+
+/* Pulso suave del punto cuando el asesor está en línea */
+.panel-agents__status--online .panel-agents__dot {
+  animation: panel-agent-pulse 1.8s ease-out infinite;
+}
+
+/* Animación de expansión del punto en línea */
+@keyframes panel-agent-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(0, 168, 107, 0.45);
+  }
+
+  70% {
+    box-shadow: 0 0 0 7px rgba(0, 168, 107, 0);
+  }
+
+  100% {
+    box-shadow: 0 0 0 0 rgba(0, 168, 107, 0);
+  }
+}
+
+/* Etiqueta del estado actual del agente */
+.panel-agents__status {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* Fondo y texto verde para el estado en línea */
+.panel-agents__status--online {
+  background: var(--green-soft);
+  color: #0ca678;
+}
+
+/* Fondo y texto ámbar para el estado en pausa */
+.panel-agents__status--pause {
+  background: var(--warning-soft);
+  color: var(--warning);
+}
+
+/* Fondo y texto rojo para el estado desconectado */
+.panel-agents__status--offline {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+/* Tabla de agentes a todo el ancho con columnas proporcionadas */
+.panel-agents__table .data-table {
+  width: 100%;
+  table-layout: fixed;
+}
+
+/* Ancho de la columna del asesor */
+.panel-agents__table .panel-agents__advisor {
+  width: 30%;
+}
+
+/* Ancho de la hora de ingreso */
+.panel-agents__table .panel-agents__entry {
+  width: 19%;
+}
+
+/* Ancho del estado actual */
+.panel-agents__table .panel-agents__state {
+  width: 18%;
+}
+
+/* Ancho del tiempo en estado */
+.panel-agents__table .panel-agents__time {
+  width: 19%;
+}
+
+/* Alinea a la derecha las acciones de la fila */
+.panel-agents__table .panel-agents__actions {
+  width: 14%;
+  text-align: right;
+}
+
+/* Apila el valor principal y su texto de apoyo */
+.panel-agents__stack {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+/* Texto de apoyo bajo el valor principal */
+.panel-agents__stack small {
+  color: var(--muted-soft);
+  font-size: 11.5px;
+  white-space: nowrap;
+}
+
+/* Contador en vivo con dígitos de ancho fijo */
+.panel-agents__live {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Desactiva el pulso para quienes prefieren menos movimiento */
+@media (prefers-reduced-motion: reduce) {
+  .panel-agents__status--online .panel-agents__dot {
+    animation: none;
+  }
+}
+
 /* Adaptación de paneles en pantallas medianas */
 @media (max-width: 1100px) {
   .metric-grid {
@@ -607,6 +2277,91 @@
 }
 
 @media (max-width: 720px) {
+  /* Permite acomodar fechas en varias columnas móviles */
+  .times-filters .field {
+    flex: 1 1 180px;
+    width: auto;
+    max-width: none;
+  }
+
+  /* Las fechas del historial ocupan el ancho disponible en móvil */
+  .history-filters .field {
+    flex: 1 1 180px;
+    width: auto;
+    max-width: none;
+  }
+
+  /* Ocupa el ancho disponible para el buscador de agente en móvil */
+  .times-agent-filter {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+
+  /* Mantiene legible la tabla de indicadores dentro de su desplazamiento */
+  .tabla-indicadores .data-table {
+    min-width: 1000px;
+  }
+
+  /* Permite que buscador y filtros de agentes ocupen filas completas */
+  .panel-agents__search {
+    flex: 1 1 100%;
+    max-width: none;
+  }
+
+  /* Alinea las píldoras de estado al inicio en móvil */
+  .panel-agents__filters {
+    margin-left: 0;
+  }
+
+  /* Conserva las columnas del panel con desplazamiento horizontal */
+  .panel-agents__table .data-table {
+    min-width: 860px;
+  }
+
+  /* Apila las columnas de tipificaciones en móvil */
+  .typifications-assignment {
+    grid-template-columns: 1fr;
+  }
+
+  /* Reduce la altura de las zonas de tipificaciones en móvil */
+  .typification-dropzone {
+    min-height: 160px;
+    max-height: 30vh;
+  }
+
+  /* Permite que las fechas y el agente se acomoden en filas móviles */
+  .indicator-filters .field {
+    flex: 1 1 180px;
+  }
+
+  /* Usa el ancho completo para el filtro de agente en móvil */
+  .indicator-agent-filter {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+
+  /* Apila las duraciones de detalle en pantallas estrechas */
+  .indicator-detail-times {
+    grid-template-columns: 1fr;
+  }
+
+  /* Permite desplazar la tabla de asesores sin aplastar sus columnas */
+  .tabla-asesores-directorio .data-table {
+    min-width: 800px;
+  }
+
+  /* Apila el buscador y conserva el botón de campaña a la derecha */
+  .campaign-toolbar {
+    flex-wrap: wrap;
+  }
+
+  /* Usa todo el ancho móvil para escribir en el buscador */
+  .campaign-toolbar .search-box {
+    flex: 1 1 100%;
+    max-width: none;
+    min-width: 0;
+  }
+
   /* Conserva legibles las cinco columnas y desplaza solo la tabla en móvil */
   .tabla-tipificaciones .data-table {
     min-width: 640px;
@@ -631,10 +2386,21 @@
     margin-left: auto;
   }
 
-  /* En móvil apila los datos del agente y ocupa el ancho disponible */
-  .detail-grid.advisor-detail-grid {
-    width: 100%;
-    grid-template-columns: minmax(0, 1fr);
+  /* En móvil apila las secciones de la ficha del agente */
+  .advisor-detail {
+    grid-template-columns: 1fr;
+  }
+
+  /* Ajusta el relleno de las secciones apiladas */
+  .advisor-detail__section {
+    padding: 18px 0 6px;
+  }
+
+  /* Quita la división vertical y usa una horizontal en móvil */
+  .advisor-detail__section + .advisor-detail__section {
+    padding-left: 0;
+    border-left: 0;
+    border-top: 1px solid var(--line-soft);
   }
 
   .call-phones {
@@ -648,5 +2414,18 @@
   .panel-download {
     width: 100%;
     justify-content: center;
+  }
+}
+
+@media (max-width: 520px) {
+  /* Reduce el relleno de tarjetas en pantallas compactas */
+  .campaign-card {
+    padding: 16px;
+  }
+
+  /* Apila las fechas y la vigencia en tarjetas angostas */
+  .campaign-date-box {
+    align-items: flex-start;
+    flex-direction: column;
   }
 }

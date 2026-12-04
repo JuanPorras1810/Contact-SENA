@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { NavLink } from "react-router-dom";
 import type { Rol } from "shared";
 import { iniciales } from "../../lib/formato";
+import { AvatarEncuadrado } from "../ui/AvatarEncuadrado";
 import { Icono, type NombreIcono } from "../ui/Icono";
 
 // Elemento de navegación del menú lateral
@@ -21,6 +22,7 @@ export function BarraLateral({
   alNavegar,
   nombreUsuario,
   fotoUsuario,
+  fotoPosicion,
   pausado,
   tiempoPausa,
   pausando,
@@ -34,6 +36,7 @@ export function BarraLateral({
   alNavegar: () => void;
   nombreUsuario: string;
   fotoUsuario?: string | null;
+  fotoPosicion?: string | null;
   pausado: boolean;
   tiempoPausa: string;
   pausando: boolean;
@@ -141,7 +144,7 @@ export function BarraLateral({
             aria-haspopup="menu"
           >
             <span className="avatar sidebar__avatar" aria-hidden="true">
-              {fotoUsuario ? <img src={fotoUsuario} alt="" /> : iniciales(nombreUsuario)}
+              {fotoUsuario ? <AvatarEncuadrado src={fotoUsuario} encuadre={fotoPosicion ?? null} /> : iniciales(nombreUsuario)}
             </span>
             <span className="sidebar__user-info">
               <span className="sidebar__user-role">USUARIO ACTUAL</span>

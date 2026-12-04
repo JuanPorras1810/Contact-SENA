@@ -75,6 +75,31 @@ export function ProveedorAutenticacion({ children }: { children: ReactNode }) {
     [cargarPausa],
   );
 
+  // Mantiene viva la sesión para que el servidor cierre jornadas abandonadas
+  useEffect(() => {
+    if (!usuario) return;
+    let activo = true;
+    // Envía la señal de actividad al servidor
+    const enviarLatido = (): void => {
+      if (!activo) return;
+      void api.post("/api/auth/heartbeat").catch(() => {});
+    };
+    enviarLatido();
+    const temporizador = window.setInterval(enviarLatido, 60_000);
+    // Renueva la actividad al volver a la pestaña
+    const alVolver = (): void => {
+      if (document.visibilityState === "visible") enviarLatido();
+    };
+    document.addEventListener("visibilitychange", alVolver);
+    window.addEventListener("focus", enviarLatido);
+    return () => {
+      activo = false;
+      window.clearInterval(temporizador);
+      document.removeEventListener("visibilitychange", alVolver);
+      window.removeEventListener("focus", enviarLatido);
+    };
+  }, [usuario]);
+
   // Cierra la sesión activa
   const cerrarSesion = useCallback(async (): Promise<void> => {
     if (usuario) await api.post("/api/auth/logout", { id: usuario.id, rol: usuario.rol });

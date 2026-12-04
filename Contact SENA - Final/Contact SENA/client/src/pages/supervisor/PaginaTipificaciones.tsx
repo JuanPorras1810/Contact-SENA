@@ -35,6 +35,7 @@ export function PaginaTipificaciones() {
   const [editando, setEditando] = useState<FilaTipificacion | null>(null);
   const [formulario, setFormulario] = useState<FormularioTipificacion>({ nombre: "", idEstado: "" });
   const [erroresFormulario, setErroresFormulario] = useState<string[]>([]);
+  const [erroresCampos, setErroresCampos] = useState<Record<string, string>>({});
   const [guardando, setGuardando] = useState(false);
 
   // Carga tipificaciones y estados de caso
@@ -83,6 +84,7 @@ export function PaginaTipificaciones() {
     setEditando(fila ?? null);
     setFormulario(fila ? { nombre: fila.nombre, idEstado: String(fila.idEstado) } : { nombre: "", idEstado: "" });
     setErroresFormulario([]);
+    setErroresCampos({});
     setModalAbierto(true);
   };
 
@@ -90,11 +92,13 @@ export function PaginaTipificaciones() {
   const guardar = async (): Promise<void> => {
     const resultado = validar(EsquemaTipificacion, { nombre: formulario.nombre, idEstado: formulario.idEstado });
     if (!resultado.correcto) {
-      setErroresFormulario(resultado.errores);
+      setErroresCampos(resultado.porCampo);
+      setErroresFormulario([]);
       return;
     }
     setGuardando(true);
     setErroresFormulario([]);
+    setErroresCampos({});
     try {
       if (editando) await api.put(`/api/tipificaciones/${editando.id}`, resultado.datos);
       else await api.post("/api/tipificaciones", resultado.datos);
@@ -238,8 +242,16 @@ export function PaginaTipificaciones() {
             etiqueta="Nombre"
             id="tipification-name"
             valor={formulario.nombre}
-            onChange={(evento) => setFormulario({ ...formulario, nombre: evento.target.value })}
+            onChange={(evento) => {
+              setFormulario({ ...formulario, nombre: evento.target.value });
+              setErroresCampos((actual) => {
+                const copia = { ...actual };
+                delete copia.nombre;
+                return copia;
+              });
+            }}
             maxLength={100}
+            error={erroresCampos.nombre}
             className="field--full"
             obligatorio
           />
@@ -247,9 +259,17 @@ export function PaginaTipificaciones() {
             etiqueta="Estado del caso"
             id="tipification-status"
             valor={formulario.idEstado}
-            onChange={(evento) => setFormulario({ ...formulario, idEstado: evento.target.value })}
+            onChange={(evento) => {
+              setFormulario({ ...formulario, idEstado: evento.target.value });
+              setErroresCampos((actual) => {
+                const copia = { ...actual };
+                delete copia.idEstado;
+                return copia;
+              });
+            }}
             opciones={estados.map((estado) => ({ valor: String(estado.id), etiqueta: estado.nombre }))}
             marcador="Selecciona un estado"
+            error={erroresCampos.idEstado}
             className="field--full"
             obligatorio
           />

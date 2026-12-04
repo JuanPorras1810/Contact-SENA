@@ -9,7 +9,7 @@ export const listarTipificaciones = async (): Promise<FilaTipificacion[]> =>
             (SELECT COUNT(*) FROM interaccion i WHERE i.codTipInt = t.codTip) AS conteoUso
      FROM tipificacion t
      INNER JOIN estadoCaso e ON e.idEstCas = t.idEstCasTip
-     ORDER BY t.nomTip, t.codTip`,
+     ORDER BY t.codTip DESC`,
   );
 
 // Lista los estados de caso disponibles

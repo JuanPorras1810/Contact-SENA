@@ -12,6 +12,7 @@ export interface UsuarioSesion {
     telefono: string;
     telefonoAlternativo: string | null;
     foto: string | null;
+    fotoPosicion: string | null;
 }
 export interface FilaCliente {
     id: number;
@@ -131,6 +132,7 @@ export interface FilaTrazabilidad {
     observacion: string;
     agente: string;
     documentoAgente?: string;
+    fotoAgente?: string | null;
 }
 export interface ContactoHistorial {
     id: number;
@@ -146,6 +148,7 @@ export interface ContactoHistorial {
     estado: string;
     idAgente: string;
     agente: string;
+    fotoAgente?: string | null;
 }
 export interface CasoHistorial {
     id: number;
@@ -157,6 +160,7 @@ export interface CasoHistorial {
     campana: string;
     idAgente: string;
     agente: string;
+    fotoAgente?: string | null;
     idCliente: number;
     nombreCliente: string | null;
     idCampana: number;
@@ -165,6 +169,7 @@ export interface FilaIndicador {
     fecha: string;
     idAgente: string;
     agente: string;
+    fotoAgente?: string | null;
     llamadas: number;
     contactos: number;
     efectivas: number;
@@ -188,6 +193,7 @@ export interface FilaTiempo {
     codigo: number;
     idUsuario: string;
     nombre: string;
+    foto: string | null;
     iniciadoEn: string;
     finalizadoEn: string | null;
     tiempoTotal: string | null;
@@ -197,18 +203,34 @@ export interface FilaTiempo {
     horaFin: string | null;
     activo: boolean;
 }
+export type EstadoAgentePanel = "En línea" | "En pausa" | "Desconectado";
+export interface FilaAgentePanel {
+    id: string;
+    nombre: string;
+    foto: string | null;
+    fotoPosicion: string | null;
+    iniciadoEn: string | null;
+    tiempoPausa: string;
+    pausado: boolean;
+    pausaIniciadaEn: string | null;
+    estado: EstadoAgentePanel;
+}
+export interface FilaSesionAgente {
+    codigo: number;
+    iniciadoEn: string;
+    finalizadoEn: string | null;
+    tiempoTotal: string | null;
+    tiempoPausa: string;
+}
 export interface DatosPanel {
-    conectados: Array<{
-        id: string;
-        nombre: string;
-        iniciadoEn: string;
-    }>;
+    agentes: FilaAgentePanel[];
     casos: Array<{
         id: number;
         creadoEn: string;
         idInteraccion: number;
         agente: string;
         documentoAgente: string;
+        fotoAgente: string | null;
         idCliente: number;
         nombreCliente: string | null;
         tipificacion: string;
@@ -216,6 +238,8 @@ export interface DatosPanel {
     actividades: Array<{
         id: number;
         agente: string;
+        documentoAgente: string;
+        fotoAgente: string | null;
         idCliente: number;
         nombreCliente: string | null;
         campana: string;

@@ -1,5 +1,6 @@
 import { consultarFilas } from "../../config/database";
 import { formatearFecha, formatearDuracion, formatearHora } from "../../utils/dates";
+import { listarPausasActivas } from "../auth/auth.service";
 // Construye los filtros comunes del registro de tiempos
 const construirFiltros = (query, alias = "r", columnaUsuario = "idAgeRegAge", aliasNombre = "a") => {
     const condiciones = [];
@@ -22,32 +23,49 @@ const construirFiltros = (query, alias = "r", columnaUsuario = "idAgeRegAge", al
     }
     return { donde: condiciones.length ? `WHERE ${condiciones.join(" AND ")}` : "", params };
 };
+// Convierte una duración HH:MM:SS a segundos
+const segundosDuracion = (valor) => {
+    if (!valor)
+        return 0;
+    const [horas = "0", minutos = "0", segundos = "0"] = String(valor).split(":");
+    return Number(horas) * 3600 + Number(minutos) * 60 + Number(segundos);
+};
 // Transforma una fila cruda al formato de presentación
-const transformarTiempo = (fila) => {
+const transformarTiempo = (fila, pausaActivaSegundos = 0) => {
     const tiempoTotal = fila.tiempoTotal ||
         (fila.finalizadoEn
             ? null
             : formatearDuracion(Math.max(0, Math.floor((Date.now() - new Date(fila.iniciadoEn).getTime()) / 1000))));
+    // Suma la pausa en curso al tiempo de pausas acumulado
+    const pausaAcumulada = segundosDuracion(fila.tiempoPausa) + (fila.finalizadoEn ? 0 : pausaActivaSegundos);
     return {
         ...fila,
         fecha: formatearFecha(fila.iniciadoEn),
         horaInicio: formatearHora(String(fila.iniciadoEn).slice(11)),
         horaFin: fila.finalizadoEn ? formatearHora(String(fila.finalizadoEn).slice(11)) : null,
         activo: !fila.finalizadoEn,
-        tiempoPausa: fila.tiempoPausa || "00:00:00",
+        tiempoPausa: formatearDuracion(pausaAcumulada),
         tiempoTotal,
     };
 };
 // Lista los tiempos de todos los agentes
 export const listarTiemposAgente = async (query) => {
     const { donde, params } = construirFiltros(query);
-    const filas = await consultarFilas(`SELECT r.codRegAge AS codigo, r.idAgeRegAge AS idUsuario, a.nomAge AS nombre,
+    const filas = await consultarFilas(`SELECT r.codRegAge AS codigo, r.idAgeRegAge AS idUsuario, a.nomAge AS nombre, a.fotAge AS foto,
             r.fecHoraIniRegAge AS iniciadoEn, r.fecHoraCieRegAge AS finalizadoEn,
             r.tieTotRegAge AS tiempoTotal, r.tiempoPausaRegAge AS tiempoPausa
      FROM registroAgente r
      INNER JOIN agente a ON a.idAge = r.idAgeRegAge
      ${donde} ORDER BY r.fecHoraIniRegAge DESC`, params);
-    return filas.map(transformarTiempo);
+    // Consulta las pausas activas de los agentes
+    const pausas = new Map(listarPausasActivas()
+        .filter((pausa) => pausa.rol === "agente")
+        .map((pausa) => [pausa.id, pausa.iniciadoEn]));
+    return filas.map((fila) => {
+        const pausa = !fila.finalizadoEn ? pausas.get(fila.idUsuario) : undefined;
+        const segundos = pausa ? Math.max(0, (Date.now() - new Date(pausa).getTime()) / 1000) : 0;
+        return transformarTiempo(fila, segundos);
+    });
 };
 // Lista el registro de tiempos del supervisor autenticado
 export const listarTiemposSupervisor = async (query, idSupervisor) => {
@@ -66,13 +84,21 @@ export const listarTiemposSupervisor = async (query, idSupervisor) => {
         params.push(`%${query.busqueda}%`, `%${query.busqueda}%`);
     }
     // Consulta los tiempos con los filtros aplicados
-    const filas = await consultarFilas(`SELECT r.codRegSup AS codigo, r.idSupRegSup AS idUsuario, s.nomSup AS nombre,
+    const filas = await consultarFilas(`SELECT r.codRegSup AS codigo, r.idSupRegSup AS idUsuario, s.nomSup AS nombre, s.fotSup AS foto,
             r.fecHoraIniRegSup AS iniciadoEn, r.fecHoraCieRegSup AS finalizadoEn,
             r.tieTotRegSup AS tiempoTotal, r.tiempoPausaRegSup AS tiempoPausa
      FROM registroSupervisor r
      INNER JOIN supervisor s ON s.idSup = r.idSupRegSup
      WHERE ${condiciones.join(" AND ")}
      ORDER BY r.fecHoraIniRegSup DESC`, params);
-    return filas.map(transformarTiempo);
+    // Consulta las pausas activas de supervisores
+    const pausas = new Map(listarPausasActivas()
+        .filter((pausa) => pausa.rol === "supervisor")
+        .map((pausa) => [pausa.id, pausa.iniciadoEn]));
+    return filas.map((fila) => {
+        const pausa = !fila.finalizadoEn ? pausas.get(fila.idUsuario) : undefined;
+        const segundos = pausa ? Math.max(0, (Date.now() - new Date(pausa).getTime()) / 1000) : 0;
+        return transformarTiempo(fila, segundos);
+    });
 };
 //# sourceMappingURL=times.service.js.map

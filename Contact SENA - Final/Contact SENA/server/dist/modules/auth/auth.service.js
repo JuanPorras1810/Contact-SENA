@@ -35,9 +35,11 @@ export const buscarUsuario = async (id, contrasena, rol) => {
     const columnaTelefono = rol === "supervisor" ? "telSup" : "telAge";
     const columnaTelefonoAlternativo = rol === "supervisor" ? "telAltSup" : "telAltAge";
     const columnaFoto = rol === "supervisor" ? "fotSup" : "fotAge";
+    const columnaFotoPosicion = rol === "supervisor" ? "fotPosSup" : "fotPosAge";
     const filas = await consultarFilas(`SELECT ${columnaId} AS id, ${columnaDocumento} AS idTipoDocumento, ${columnaBarrio} AS idBarrio,
             ${columnaNombre} AS nombre, ${columnaCorreo} AS correo, ${columnaDireccion} AS direccion,
             ${columnaTelefono} AS telefono, ${columnaTelefonoAlternativo} AS telefonoAlternativo, ${columnaFoto} AS foto,
+            ${columnaFotoPosicion} AS fotoPosicion,
             b.idMunBar AS idMunicipio, m.idDepMun AS idDepartamento, ${columnaContrasena} AS contrasena
      FROM ${tabla}
      INNER JOIN barrio b ON b.idBar = ${tabla}.${columnaBarrio}
@@ -59,8 +61,8 @@ export const actualizarPerfil = async (rol, perfil) => {
     const tabla = supervisor ? "supervisor" : "agente";
     const columnaId = supervisor ? "idSup" : "idAge";
     const campos = supervisor
-        ? { nombre: "nomSup", correo: "emaSup", direccion: "dirSup", telefono: "telSup", telefonoAlternativo: "telAltSup", idBarrio: "idBarSup", foto: "fotSup" }
-        : { nombre: "nomAge", correo: "emaAge", direccion: "dirAge", telefono: "telAge", telefonoAlternativo: "telAltAge", idBarrio: "idBarAge", foto: "fotAge" };
+        ? { nombre: "nomSup", correo: "emaSup", direccion: "dirSup", telefono: "telSup", telefonoAlternativo: "telAltSup", idBarrio: "idBarSup", foto: "fotSup", fotoPosicion: "fotPosSup" }
+        : { nombre: "nomAge", correo: "emaAge", direccion: "dirAge", telefono: "telAge", telefonoAlternativo: "telAltAge", idBarrio: "idBarAge", foto: "fotAge", fotoPosicion: "fotPosAge" };
     // Acumula los campos y valores a actualizar
     const actualizaciones = [];
     const valores = [];
@@ -84,8 +86,8 @@ export const obtenerPerfil = async (rol, id) => {
     const columnaDocumento = supervisor ? "idTipDocSup" : "idTipDocAge";
     const columnaBarrio = supervisor ? "idBarSup" : "idBarAge";
     const campos = supervisor
-        ? ["nomSup AS nombre", "emaSup AS correo", "dirSup AS direccion", "telSup AS telefono", "telAltSup AS telefonoAlternativo", "fotSup AS foto"]
-        : ["nomAge AS nombre", "emaAge AS correo", "dirAge AS direccion", "telAge AS telefono", "telAltAge AS telefonoAlternativo", "fotAge AS foto"];
+        ? ["nomSup AS nombre", "emaSup AS correo", "dirSup AS direccion", "telSup AS telefono", "telAltSup AS telefonoAlternativo", "fotSup AS foto", "fotPosSup AS fotoPosicion"]
+        : ["nomAge AS nombre", "emaAge AS correo", "dirAge AS direccion", "telAge AS telefono", "telAltAge AS telefonoAlternativo", "fotAge AS foto", "fotPosAge AS fotoPosicion"];
     // Consulta el perfil con sus datos geográficos
     const filas = await consultarFilas(`SELECT ${columnaId} AS id, ${columnaDocumento} AS idTipoDocumento, ${columnaBarrio} AS idBarrio,
             b.idMunBar AS idMunicipio, m.idDepMun AS idDepartamento, ${campos.join(", ")}
@@ -103,6 +105,7 @@ const configuracionSesion = (rol) => {
     const sufijo = supervisor ? "RegSup" : "RegAge";
     return {
         tabla: supervisor ? "registroSupervisor" : "registroAgente",
+        columnaCodigo: supervisor ? "codRegSup" : "codRegAge",
         columnaUsuario: supervisor ? "idSupRegSup" : "idAgeRegAge",
         columnaInicio: `fecHoraIni${sufijo}`,
         columnaFin: `fecHoraCie${sufijo}`,
@@ -113,6 +116,19 @@ const configuracionSesion = (rol) => {
 // Pausas activas en memoria por usuario
 const pausasActivas = new Map();
 const clavePausa = (rol, id) => `${rol}:${id}`;
+// Última actividad en memoria por usuario para detectar sesiones abandonadas
+const actividadSesiones = new Map();
+// Registra la última actividad del usuario autenticado
+export const marcarActividad = (rol, id) => {
+    actividadSesiones.set(clavePausa(rol, id), Date.now());
+};
+// Convierte una duración HH:MM:SS a segundos
+const segundosDeDuracion = (valor) => {
+    if (!valor)
+        return 0;
+    const [horas = "0", minutos = "0", segundos = "0"] = String(valor).split(":");
+    return Number(horas) * 3600 + Number(minutos) * 60 + Number(segundos);
+};
 // Cierra el registro de sesión activo del usuario
 const cerrarRegistroActivo = async (rol, id) => {
     const configuracion = configuracionSesion(rol);
@@ -125,6 +141,7 @@ const cerrarRegistroActivo = async (rol, id) => {
      WHERE ${configuracion.columnaUsuario} = ? AND ${configuracion.columnaFin} IS NULL
      ORDER BY ${configuracion.columnaInicio} DESC LIMIT 1`, [pausaActual, pausaActual, id]);
     pausasActivas.delete(clavePausa(rol, id));
+    actividadSesiones.delete(clavePausa(rol, id));
 };
 // Inicia un nuevo registro de sesión
 export const iniciarSesion = async (rol, id) => {
@@ -132,6 +149,7 @@ export const iniciarSesion = async (rol, id) => {
     await cerrarRegistroActivo(rol, id);
     await grupoConexiones.query(`INSERT INTO ${configuracion.tabla} (${configuracion.columnaUsuario}, ${configuracion.columnaInicio}, ${configuracion.columnaPausa})
      VALUES (?, NOW(), '00:00:00')`, [id]);
+    marcarActividad(rol, id);
 };
 // Cierra la sesión activa del usuario
 export const finalizarSesion = async (rol, id) => cerrarRegistroActivo(rol, id);
@@ -146,6 +164,7 @@ export const alternarPausa = async (rol, id, pausado, pausaIniciadaEn) => {
         throw Object.assign(new Error("No hay una sesión activa"), { estado: 400 });
     // Recupera la pausa activa en memoria
     let pausa = pausasActivas.get(clave);
+    marcarActividad(rol, id);
     if (pausado) {
         if (!pausa) {
             pausa = Date.now();
@@ -175,11 +194,82 @@ export const obtenerPausa = async (rol, id) => {
      ORDER BY ${configuracion.columnaInicio} DESC LIMIT 1`, [id]);
     // Consulta el estado de pausa actual
     const pausa = pausasActivas.get(clavePausa(rol, id));
+    marcarActividad(rol, id);
     return {
         pausado: Boolean(pausa),
         tiempoPausa: filas[0]?.tiempoPausa ?? "00:00:00",
         pausaIniciadaEn: pausa ? new Date(pausa).toISOString() : null,
     };
+};
+// Lista las pausas activas con su rol y hora de inicio
+export const listarPausasActivas = () => [...pausasActivas.entries()]
+    .map(([clave, marca]) => {
+    const [rol, id] = clave.split(":");
+    return { rol: rol, id: id ?? "", iniciadoEn: new Date(marca).toISOString() };
+})
+    .filter((pausa) => Boolean(pausa.id));
+// Lista las pausas activas de los agentes con su hora de inicio
+export const listarPausasAgentes = () => listarPausasActivas()
+    .filter((pausa) => pausa.rol === "agente")
+    .map(({ id, iniciadoEn }) => ({ id, iniciadoEn }));
+// Umbral sin actividad antes de cerrar una jornada abandonada
+const UMBRAL_INACTIVIDAD_MS = 5 * 60 * 1000;
+// Duración máxima de una sesión, igual a la vigencia de la cookie
+const DURACION_MAXIMA_SESION_MS = 8 * 60 * 60 * 1000;
+// Roles que se revisan en las tablas de registros
+const rolesSesion = ["supervisor", "agente"];
+// Lista los registros abiertos de un rol
+const listarRegistrosActivos = async (rol) => {
+    const configuracion = configuracionSesion(rol);
+    return consultarFilas(`SELECT ${configuracion.columnaCodigo} AS codigo, ${configuracion.columnaUsuario} AS id,
+            ${configuracion.columnaInicio} AS iniciadoEn, ${configuracion.columnaPausa} AS tiempoPausa
+     FROM ${configuracion.tabla} WHERE ${configuracion.columnaFin} IS NULL`);
+};
+// Cierra un registro abierto usando la última actividad como hora de fin
+const cerrarRegistroInactivo = async (rol, fila, fin) => {
+    const configuracion = configuracionSesion(rol);
+    const inicio = new Date(fila.iniciadoEn).getTime();
+    const clave = clavePausa(rol, fila.id);
+    const pausaInicio = pausasActivas.get(clave);
+    const pausaEnCurso = pausaInicio ? Math.max(0, (fin.getTime() - pausaInicio) / 1000) : 0;
+    const pausaTotal = segundosDeDuracion(fila.tiempoPausa) + pausaEnCurso;
+    const total = Number.isFinite(inicio) ? Math.max(0, (fin.getTime() - inicio) / 1000 - pausaTotal) : 0;
+    await grupoConexiones.query(`UPDATE ${configuracion.tabla}
+     SET ${configuracion.columnaFin} = ?, ${configuracion.columnaTotal} = ?, ${configuracion.columnaPausa} = ?
+     WHERE ${configuracion.columnaCodigo} = ? AND ${configuracion.columnaFin} IS NULL`, [fin, formatearDuracion(total), formatearDuracion(pausaTotal), fila.codigo]);
+    pausasActivas.delete(clave);
+    actividadSesiones.delete(clave);
+};
+// Cierra las jornadas que dejaron de enviar actividad
+export const validarSesionesInactivas = async () => {
+    const ahora = Date.now();
+    for (const rol of rolesSesion) {
+        const registros = await listarRegistrosActivos(rol);
+        for (const fila of registros) {
+            const ultimaActividad = actividadSesiones.get(clavePausa(rol, fila.id));
+            if (!ultimaActividad || ahora - ultimaActividad <= UMBRAL_INACTIVIDAD_MS)
+                continue;
+            await cerrarRegistroInactivo(rol, fila, new Date(ultimaActividad));
+        }
+    }
+};
+// Cierra las sesiones viejas al arrancar y da margen a las recientes
+export const limpiarSesionesAntiguas = async () => {
+    const ahora = Date.now();
+    for (const rol of rolesSesion) {
+        const registros = await listarRegistrosActivos(rol);
+        for (const fila of registros) {
+            const inicio = new Date(fila.iniciadoEn).getTime();
+            if (!Number.isFinite(inicio))
+                continue;
+            if (ahora - inicio >= DURACION_MAXIMA_SESION_MS) {
+                await cerrarRegistroInactivo(rol, fila, new Date(inicio + DURACION_MAXIMA_SESION_MS));
+            }
+            else {
+                actividadSesiones.set(clavePausa(rol, fila.id), ahora);
+            }
+        }
+    }
 };
 // Crea un agente con contraseña cifrada
 export const cifrarContrasenaAgente = async (contrasena) => cifrarContrasena(contrasena);

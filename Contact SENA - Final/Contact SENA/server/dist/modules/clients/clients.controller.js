@@ -71,8 +71,17 @@ const analizarCsvClientes = async (texto) => {
         const fila = tabla[linea] ?? [];
         const nombreCampana = leer(fila, "campaña");
         const telefono = leer(fila, "telefono");
+        const telefonoAlternativo = leer(fila, "telefono_alternativo");
         if (!nombreCampana || !telefono) {
             errores.push(`Fila ${linea + 1}: campaña y teléfono son obligatorios.`);
+            continue;
+        }
+        if (!/^\d{10}$/.test(telefono)) {
+            errores.push(`Fila ${linea + 1}: el teléfono debe tener 10 dígitos numéricos.`);
+            continue;
+        }
+        if (telefonoAlternativo && !/^\d{10}$/.test(telefonoAlternativo)) {
+            errores.push(`Fila ${linea + 1}: el teléfono alternativo debe tener 10 dígitos numéricos.`);
             continue;
         }
         // Busca la campaña indicada en el CSV
@@ -95,7 +104,7 @@ const analizarCsvClientes = async (texto) => {
             nombre: leer(fila, "nombre_completo") || null,
             correo: leer(fila, "correo") || null,
             telefono,
-            telefonoAlternativo: leer(fila, "telefono_alternativo") || null,
+            telefonoAlternativo: telefonoAlternativo || null,
             direccion: leer(fila, "direccion") || null,
             observacion: leer(fila, "observaciones") || null,
         });

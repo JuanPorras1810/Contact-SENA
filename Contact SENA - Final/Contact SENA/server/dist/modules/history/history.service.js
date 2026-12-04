@@ -23,7 +23,7 @@ export const listarContactosHistorial = async (idAgente, filtros) => {
     return consultarFilas(`SELECT i.codInt AS id, i.fecInt AS fecha, i.motInt AS motivo, ca.nomCam AS campana,
             i.obsInt AS observacion, i.tieProInt AS duracion, c.conCli AS idCliente, c.nomCli AS nombreCliente,
             c.codCamCli AS idCampana, t.nomTip AS tipificacion, e.nomEstCas AS estado,
-            a.idAge AS idAgente, a.nomAge AS agente
+            a.idAge AS idAgente, a.nomAge AS agente, a.fotAge AS fotoAgente
      FROM interaccion i
      INNER JOIN baseDatosAsesor ba ON ba.conAse = i.conAseInt
      INNER JOIN agente a ON a.idAge = ba.idAgeAse
@@ -38,7 +38,7 @@ export const listarCasosHistorial = async (idAgente, filtros) => {
     const { donde, params } = construirFiltros(idAgente, filtros, "c", "fecIniCas");
     return consultarFilas(`SELECT c.codCas AS id, c.fecIniCas AS fechaInicio, c.fecCieCas AS fechaFin, c.cerCas AS casoCerrado,
             latest.obsInt AS ultimaObservacion, latestTip.nomTip AS tipificacion, cam.nomCam AS campana,
-            a.idAge AS idAgente, a.nomAge AS agente, cli.conCli AS idCliente, cli.nomCli AS nombreCliente,
+            a.idAge AS idAgente, a.nomAge AS agente, a.fotAge AS fotoAgente, cli.conCli AS idCliente, cli.nomCli AS nombreCliente,
             cli.codCamCli AS idCampana
      FROM caso c
      INNER JOIN interaccion i ON i.codInt = c.codIntCas
@@ -62,7 +62,7 @@ export const listarTrazabilidadCaso = async (idCaso, idAgente, rol) => {
     }
     return consultarFilas(`SELECT i.codInt AS id, i.fecInt AS fecha, i.horIniInt AS horaInicio, i.horFinInt AS horaFin,
             i.tieProInt AS duracion, i.obsInt AS observacion, t.nomTip AS tipificacion,
-            e.nomEstCas AS estado, a.nomAge AS agente
+            e.nomEstCas AS estado, a.nomAge AS agente, a.idAge AS documentoAgente, a.fotAge AS fotoAgente
      FROM caso cs
      INNER JOIN interaccion origen ON origen.codInt = cs.codIntCas
      INNER JOIN baseDatosAsesor baOrigen ON baOrigen.conAse = origen.conAseInt

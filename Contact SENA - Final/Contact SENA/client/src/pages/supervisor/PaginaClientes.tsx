@@ -1,5 +1,5 @@
 // Dependencias del módulo
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent } from "react";
 import {
   EsquemaCrearCliente,
   type FilaCliente,
@@ -9,7 +9,8 @@ import {
 import { Boton } from "../../components/ui/Boton";
 import { Tarjeta } from "../../components/ui/Tarjeta";
 import { TablaDatos } from "../../components/ui/TablaDatos";
-import { Icono } from "../../components/ui/Icono";
+import { Icono, type NombreIcono } from "../../components/ui/Icono";
+import { limpiarDocumento, soloDigitos } from "../../lib/formato";
 import { CampoSeleccion, CampoTexto, CampoAreaTexto } from "../../components/ui/CampoFormulario";
 import { Modal } from "../../components/ui/Modal";
 import { EncabezadoPagina } from "../../components/ui/EncabezadoPagina";
@@ -33,6 +34,20 @@ interface FormularioCliente {
   observacion: string;
 }
 
+// Dato con icono de la ficha del contacto
+interface DatoDetalleContacto {
+  etiqueta: string;
+  valor: string;
+  icono: NombreIcono;
+}
+
+// Sección de la ficha del contacto
+interface SeccionDetalleContacto {
+  titulo: string;
+  tono: "blue" | "green";
+  datos: DatoDetalleContacto[];
+}
+
 // Formulario vacío de contacto
 const formularioVacio: FormularioCliente = {
   idCampana: "",
@@ -47,6 +62,50 @@ const formularioVacio: FormularioCliente = {
   idMunicipio: "",
   idBarrio: "",
   observacion: "",
+};
+
+// Columnas de la plantilla de importación en orden
+const columnasPlantilla = [
+  "campaña",
+  "tipo_documento",
+  "numero_documento",
+  "nombre_completo",
+  "correo",
+  "telefono",
+  "telefono_alternativo",
+  "direccion",
+  "observaciones",
+] as const;
+
+// Fila de ejemplo para guiar el llenado de la plantilla
+const filaEjemplo = [
+  "Campaña Ventas 1",
+  "Cédula de Ciudadanía",
+  "1098765432",
+  "Cliente de ejemplo",
+  "correo@ejemplo.com",
+  "3001112233",
+  "6075556677",
+  "Calle 10 # 20-30",
+  "Cliente de prueba",
+] as const;
+
+// Genera y descarga una plantilla Excel con encabezados formateados
+const descargarPlantillaExcel = (): void => {
+  const encabezados = columnasPlantilla
+    .map((columna) => `<th>${columna}</th>`)
+    .join("");
+  const ejemplo = filaEjemplo.map((valor) => `<td>${valor}</td>`).join("");
+  const html = `<html xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><style>table{border-collapse:collapse;font-family:'Segoe UI',Arial,sans-serif}th{background:#1e69ff;color:#fff;font-weight:700;padding:8px 10px;border:1px solid #b6c3d5;text-align:left}td{padding:6px 10px;border:1px solid #e2e8f0}tr.example td{background:#f1f5f9;color:#64748b}</style></head><body><table><tr>${encabezados}</tr><tr class="example">${ejemplo}</tr></table></body></html>`;
+  const blob = new Blob([`\uFEFF${html}`], { type: "application/vnd.ms-excel" });
+  const url = URL.createObjectURL(blob);
+  const enlace = document.createElement("a");
+  enlace.href = url;
+  enlace.download = "plantilla_contactos.xls";
+  document.body.appendChild(enlace);
+  enlace.click();
+  document.body.removeChild(enlace);
+  URL.revokeObjectURL(url);
 };
 
 // Página de contactos del supervisor
@@ -67,12 +126,16 @@ export function PaginaClientes() {
   const [editando, setEditando] = useState<FilaCliente | null>(null);
   const [formulario, setFormulario] = useState<FormularioCliente>(formularioVacio);
   const [erroresFormulario, setErroresFormulario] = useState<string[]>([]);
+  const [erroresCampos, setErroresCampos] = useState<Record<string, string>>({});
   const [guardando, setGuardando] = useState(false);
   const [importacionAbierta, setImportacionAbierta] = useState(false);
   const [archivoImportacion, setArchivoImportacion] = useState<File | null>(null);
   const [erroresImportacion, setErroresImportacion] = useState<string[]>([]);
   const [importando, setImportando] = useState(false);
   const [mensajeImportacion, setMensajeImportacion] = useState<string | null>(null);
+  // Resalta la zona de carga mientras se arrastra un archivo
+  const [arrastrando, setArrastrando] = useState(false);
+  const refArchivo = useRef<HTMLInputElement>(null);
 
   // Carga contactos, catálogos y geografía
   const cargar = useCallback(async (): Promise<void> => {
@@ -124,6 +187,7 @@ export function PaginaClientes() {
   const abrirFormulario = (fila?: FilaCliente): void => {
     setEditando(fila ?? null);
     setErroresFormulario([]);
+    setErroresCampos({});
     setFormulario(
       fila
         ? {
@@ -145,8 +209,16 @@ export function PaginaClientes() {
     setFormularioAbierto(true);
   };
 
-  // Actualiza un campo del formulario
-  const actualizar = (clave: keyof FormularioCliente, valor: string): void => setFormulario({ ...formulario, [clave]: valor });
+  // Actualiza un campo del formulario y limpia su error
+  const actualizar = (clave: keyof FormularioCliente, valor: string): void => {
+    setFormulario((actual) => ({ ...actual, [clave]: valor }));
+    setErroresCampos((actual) => {
+      if (!actual[clave]) return actual;
+      const copia = { ...actual };
+      delete copia[clave];
+      return copia;
+    });
+  };
 
   // Crea o actualiza un contacto
   const guardar = async (): Promise<void> => {
@@ -165,11 +237,13 @@ export function PaginaClientes() {
     // Valida los datos del contacto
     const resultado = validar(EsquemaCrearCliente, carga);
     if (!resultado.correcto) {
-      setErroresFormulario(resultado.errores);
+      setErroresCampos(resultado.porCampo);
+      setErroresFormulario([]);
       return;
     }
     setGuardando(true);
     setErroresFormulario([]);
+    setErroresCampos({});
     try {
       if (editando) await api.patch(`/api/clientes/${editando.id}`, resultado.datos);
       else await api.post("/api/clientes", resultado.datos);
@@ -198,6 +272,7 @@ export function PaginaClientes() {
       const carga = await api.subir<{ datos: { importados: number } }>("/api/clientes/importar-csv", body);
       setMensajeImportacion(`Se importaron ${carga.datos.importados} contactos correctamente.`);
       setArchivoImportacion(null);
+      if (refArchivo.current) refArchivo.current.value = "";
       await cargar();
     } catch (fallo) {
       if (fallo instanceof ErrorApi) {
@@ -208,6 +283,64 @@ export function PaginaClientes() {
     } finally {
       setImportando(false);
     }
+  };
+
+  // Valida y guarda el archivo CSV elegido o arrastrado
+  const seleccionarArchivo = (archivo: File | null): void => {
+    setMensajeImportacion(null);
+    if (!archivo) {
+      setArchivoImportacion(null);
+      return;
+    }
+    if (!archivo.name.toLowerCase().endsWith(".csv")) {
+      setArchivoImportacion(null);
+      setErroresImportacion(["El archivo debe tener formato CSV."]);
+      return;
+    }
+    setErroresImportacion([]);
+    setArchivoImportacion(archivo);
+  };
+
+  // Abre el modal de carga masiva con el estado limpio
+  const abrirImportacion = (): void => {
+    setArchivoImportacion(null);
+    setErroresImportacion([]);
+    setMensajeImportacion(null);
+    setImportacionAbierta(true);
+  };
+
+  // Cierra el modal y descarta el arrastre activo
+  const cerrarImportacion = (): void => {
+    setImportacionAbierta(false);
+    setArrastrando(false);
+  };
+
+  // Quita el archivo seleccionado y limpia el campo nativo
+  const quitarArchivo = (): void => {
+    setArchivoImportacion(null);
+    setErroresImportacion([]);
+    setMensajeImportacion(null);
+    if (refArchivo.current) refArchivo.current.value = "";
+  };
+
+  // Muestra el peso del archivo en KB o MB
+  const formatearPeso = (bytes: number): string =>
+    bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+
+  // Resalta la zona mientras se arrastra un archivo encima
+  const alArrastrarSobre = (evento: DragEvent<HTMLLabelElement>): void => {
+    evento.preventDefault();
+    setArrastrando(true);
+  };
+
+  // Quita el resaltado al salir de la zona
+  const alSalirArrastre = (): void => setArrastrando(false);
+
+  // Toma el archivo soltado y lo valida
+  const alSoltarArchivo = (evento: DragEvent<HTMLLabelElement>): void => {
+    evento.preventDefault();
+    setArrastrando(false);
+    seleccionarArchivo(evento.dataTransfer.files?.[0] ?? null);
   };
 
   // Departamentos disponibles
@@ -248,22 +381,46 @@ export function PaginaClientes() {
     setSugerenciaAbierta(false);
   };
 
-  // Prepara todos los datos del contacto para su ficha
-  const informacionDetalle = detalleCliente
+  // Prepara los datos de la ficha del contacto agrupados por sección
+  const seccionesDetalle: SeccionDetalleContacto[] = detalleCliente
     ? [
-        { etiqueta: "Código", valor: String(detalleCliente.id) },
-        { etiqueta: "Tipo de documento", valor: catalogos?.tiposDocumento.find((elemento) => elemento.id === detalleCliente.idTipoDocumento)?.nombre ?? "No especificado" },
-        { etiqueta: "Documento", valor: detalleCliente.documento || "No registrado" },
-        { etiqueta: "Nombre completo", valor: detalleCliente.nombre || "No registrado" },
-        { etiqueta: "Correo electrónico", valor: detalleCliente.correo || "No registrado" },
-        { etiqueta: "Teléfono principal", valor: detalleCliente.telefono || "No registrado" },
-        { etiqueta: "Teléfono alternativo", valor: detalleCliente.telefonoAlternativo || "No registrado" },
-        { etiqueta: "Dirección", valor: detalleCliente.direccion || "No registrada" },
-        { etiqueta: "Barrio", valor: geografia?.barrios.find((elemento) => elemento.id === detalleCliente.idBarrio)?.nombre ?? "No registrado" },
-        { etiqueta: "Municipio", valor: geografia?.municipios.find((elemento) => elemento.id === detalleCliente.idMunicipio)?.nombre ?? "No registrado" },
-        { etiqueta: "Departamento", valor: geografia?.departamentos.find((elemento) => elemento.id === detalleCliente.idDepartamento)?.nombre ?? "No registrado" },
-        { etiqueta: "Campaña", valor: `#${detalleCliente.idCampana} · ${detalleCliente.campana}` },
-        { etiqueta: "Observaciones", valor: detalleCliente.observacion || "Sin observaciones" },
+        {
+          titulo: "Identificación y contacto",
+          tono: "blue",
+          datos: [
+            {
+              etiqueta: "Tipo de documento",
+              valor: catalogos?.tiposDocumento.find((elemento) => elemento.id === detalleCliente.idTipoDocumento)?.nombre ?? "No especificado",
+              icono: "document",
+            },
+            { etiqueta: "Documento", valor: detalleCliente.documento || "No registrado", icono: "idCard" },
+            { etiqueta: "Correo electrónico", valor: detalleCliente.correo || "No registrado", icono: "mail" },
+            { etiqueta: "Teléfono principal", valor: detalleCliente.telefono || "No registrado", icono: "phone" },
+            { etiqueta: "Teléfono alternativo", valor: detalleCliente.telefonoAlternativo || "No registrado", icono: "phone" },
+          ],
+        },
+        {
+          titulo: "Ubicación",
+          tono: "green",
+          datos: [
+            {
+              etiqueta: "Departamento",
+              valor: geografia?.departamentos.find((elemento) => elemento.id === detalleCliente.idDepartamento)?.nombre ?? "No registrado",
+              icono: "map",
+            },
+            {
+              etiqueta: "Municipio",
+              valor: geografia?.municipios.find((elemento) => elemento.id === detalleCliente.idMunicipio)?.nombre ?? "No registrado",
+              icono: "home",
+            },
+            {
+              etiqueta: "Barrio",
+              valor: geografia?.barrios.find((elemento) => elemento.id === detalleCliente.idBarrio)?.nombre ?? "No registrado",
+              icono: "building",
+            },
+            { etiqueta: "Dirección", valor: detalleCliente.direccion || "No registrada", icono: "location" },
+          ],
+        },
       ]
     : [];
 
@@ -277,11 +434,10 @@ export function PaginaClientes() {
       />
       {error && <p className="alert alert--error">{error}</p>}
       <div className="contact-actions">
-        <a className="button button--secondary" href="/templates/clientes/plantilla_clientes.csv" download>
-          <Icono nombre="download" className="button__icon" />
-          Descargar Plantilla CSV
-        </a>
-        <Boton variante="secondary" className="button--success" icono="upload" onClick={() => setImportacionAbierta(true)}>
+        <Boton variante="secondary" icono="download" onClick={descargarPlantillaExcel}>
+          Descargar Plantilla Excel
+        </Boton>
+        <Boton variante="secondary" className="button--success" icono="upload" onClick={abrirImportacion}>
           Carga Masiva CSV
         </Boton>
         <Boton className="contact-actions__new" icono="plus" onClick={() => abrirFormulario()}>
@@ -335,6 +491,7 @@ export function PaginaClientes() {
           filas={filtrados}
           mensajeVacio="No hay contactos que coincidan con la búsqueda."
           columnas={[
+            // Orden solicitado para la tabla de contactos
             { clave: "id", encabezado: "Código", renderizar: (fila) => `#${fila.id}` },
             {
               clave: "name",
@@ -346,9 +503,8 @@ export function PaginaClientes() {
                 </div>
               ),
             },
-            { clave: "document", encabezado: "Documento", renderizar: (fila) => fila.documento ?? "—" },
             { clave: "campaign", encabezado: "Campaña", renderizar: (fila) => fila.campana },
-            { clave: "email", encabezado: "Correo", renderizar: (fila) => fila.correo ?? "—" },
+            { clave: "address", encabezado: "Dirección", renderizar: (fila) => fila.direccion ?? "—" },
             {
               clave: "actions",
               encabezado: "Acciones",
@@ -383,14 +539,56 @@ export function PaginaClientes() {
         alCerrar={() => setDetalleCliente(null)}
       >
         {detalleCliente && (
-          <div className="detail-grid contact-detail-grid">
-            {informacionDetalle.map((elemento) => (
-              <div key={elemento.etiqueta}>
-                <span className="detail-label">{elemento.etiqueta}</span>
-                <p>{elemento.valor}</p>
+          <>
+            <div className="contact-profile">
+              <span className="contact-profile__avatar" aria-hidden="true">
+                <Icono nombre="profile" />
+              </span>
+              <div className="contact-profile__heading">
+                <h3>{detalleCliente.nombre || "Sin nombre"}</h3>
+                <p>
+                  Código #{detalleCliente.id} · {detalleCliente.campana}
+                </p>
               </div>
-            ))}
-          </div>
+            </div>
+
+            <div className="advisor-detail">
+              {seccionesDetalle.map((seccion) => (
+                <section
+                  key={seccion.titulo}
+                  className={`advisor-detail__section advisor-detail__section--${seccion.tono}`}
+                >
+                  <h4 className="advisor-detail__title">{seccion.titulo}</h4>
+                  <ul className="advisor-detail__list">
+                    {seccion.datos.map((dato) => (
+                      <li key={dato.etiqueta} className="advisor-detail__item">
+                        <span className="advisor-detail__icon" aria-hidden="true">
+                          <Icono nombre={dato.icono} />
+                        </span>
+                        <div className="advisor-detail__copy">
+                          <span className="advisor-detail__label">{dato.etiqueta}</span>
+                          <p className="advisor-detail__value">{dato.valor}</p>
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              ))}
+
+              {/* Observaciones del contacto a todo el ancho */}
+              <section className="advisor-detail__observations advisor-detail__section--green">
+                <div className="advisor-detail__item">
+                  <span className="advisor-detail__icon" aria-hidden="true">
+                    <Icono nombre="document" />
+                  </span>
+                  <div className="advisor-detail__copy">
+                    <span className="advisor-detail__label">Observaciones</span>
+                    <p className="advisor-detail__value">{detalleCliente.observacion || "Sin observaciones"}</p>
+                  </div>
+                </div>
+              </section>
+            </div>
+          </>
         )}
       </Modal>
 
@@ -418,6 +616,7 @@ export function PaginaClientes() {
             onChange={(evento) => actualizar("idCampana", evento.target.value)}
             opciones={(catalogos?.campanas ?? []).map((elemento) => ({ valor: String(elemento.id), etiqueta: elemento.nombre }))}
             marcador="Selecciona una campaña"
+            error={erroresCampos.idCampana}
             obligatorio
           />
           <CampoSeleccion
@@ -427,13 +626,16 @@ export function PaginaClientes() {
             onChange={(evento) => actualizar("idTipoDocumento", evento.target.value)}
             opciones={(catalogos?.tiposDocumento ?? []).map((elemento) => ({ valor: String(elemento.id), etiqueta: elemento.nombre }))}
             marcador="Selecciona"
+            error={erroresCampos.idTipoDocumento}
           />
           <CampoTexto
             etiqueta="Número de documento"
             id="client-document"
             valor={formulario.documento}
-            onChange={(evento) => actualizar("documento", evento.target.value)}
+            onChange={(evento) => actualizar("documento", limpiarDocumento(evento.target.value))}
             maxLength={11}
+            error={erroresCampos.documento}
+            ayuda="Máximo 11 caracteres, sin espacios."
           />
           <CampoTexto
             etiqueta="Nombre completo"
@@ -441,23 +643,34 @@ export function PaginaClientes() {
             valor={formulario.nombre}
             onChange={(evento) => actualizar("nombre", evento.target.value)}
             maxLength={60}
+            error={erroresCampos.nombre}
           />
           <CampoTexto
             etiqueta="Teléfono principal"
             id="client-phone"
             valor={formulario.telefono}
-            onChange={(evento) => actualizar("telefono", evento.target.value)}
+            onChange={(evento) => actualizar("telefono", soloDigitos(evento.target.value))}
             inputMode="numeric"
+            pattern="\d{10}"
+            minLength={10}
             maxLength={10}
+            title="Debe tener 10 dígitos numéricos"
+            ayuda="10 dígitos numéricos."
+            error={erroresCampos.telefono}
             obligatorio
           />
           <CampoTexto
             etiqueta="Teléfono alternativo"
             id="client-phone-alt"
             valor={formulario.telefonoAlternativo}
-            onChange={(evento) => actualizar("telefonoAlternativo", evento.target.value)}
+            onChange={(evento) => actualizar("telefonoAlternativo", soloDigitos(evento.target.value))}
             inputMode="numeric"
+            pattern="\d{10}"
+            minLength={10}
             maxLength={10}
+            title="Debe tener 10 dígitos numéricos"
+            ayuda="10 dígitos numéricos."
+            error={erroresCampos.telefonoAlternativo}
           />
           <CampoTexto
             etiqueta="Correo electrónico"
@@ -466,6 +679,7 @@ export function PaginaClientes() {
             valor={formulario.correo}
             onChange={(evento) => actualizar("correo", evento.target.value)}
             maxLength={100}
+            error={erroresCampos.correo}
           />
           <CampoTexto
             etiqueta="Dirección"
@@ -473,12 +687,20 @@ export function PaginaClientes() {
             valor={formulario.direccion}
             onChange={(evento) => actualizar("direccion", evento.target.value)}
             maxLength={60}
+            error={erroresCampos.direccion}
           />
           <CampoSeleccion
             etiqueta="Departamento"
             id="client-department"
             valor={formulario.idDepartamento}
-            onChange={(evento) => setFormulario({ ...formulario, idDepartamento: evento.target.value, idMunicipio: "", idBarrio: "" })}
+            onChange={(evento) => {
+              setFormulario({ ...formulario, idDepartamento: evento.target.value, idMunicipio: "", idBarrio: "" });
+              setErroresCampos((actual) => {
+                const copia = { ...actual };
+                delete copia.idBarrio;
+                return copia;
+              });
+            }}
             opciones={departamentos.map((elemento) => ({ valor: String(elemento.id), etiqueta: elemento.nombre }))}
             marcador="Selecciona"
           />
@@ -486,7 +708,14 @@ export function PaginaClientes() {
             etiqueta="Municipio"
             id="client-municipality"
             valor={formulario.idMunicipio}
-            onChange={(evento) => setFormulario({ ...formulario, idMunicipio: evento.target.value, idBarrio: "" })}
+            onChange={(evento) => {
+              setFormulario({ ...formulario, idMunicipio: evento.target.value, idBarrio: "" });
+              setErroresCampos((actual) => {
+                const copia = { ...actual };
+                delete copia.idBarrio;
+                return copia;
+              });
+            }}
             opciones={municipios.map((elemento) => ({ valor: String(elemento.id), etiqueta: elemento.nombre }))}
             marcador="Selecciona"
           />
@@ -497,6 +726,7 @@ export function PaginaClientes() {
             onChange={(evento) => actualizar("idBarrio", evento.target.value)}
             opciones={barrios.map((elemento) => ({ valor: String(elemento.id), etiqueta: elemento.nombre }))}
             marcador="Selecciona"
+            error={erroresCampos.idBarrio}
           />
           <CampoAreaTexto
             etiqueta="Observaciones"
@@ -504,6 +734,7 @@ export function PaginaClientes() {
             valor={formulario.observacion}
             onChange={(evento) => actualizar("observacion", evento.target.value)}
             maxLength={300}
+            error={erroresCampos.observacion}
             className="field--full"
           />
           {erroresFormulario.length > 0 && (
@@ -518,38 +749,62 @@ export function PaginaClientes() {
 
       <Modal
         abierto={importacionAbierta}
-        titulo="Importar contactos desde CSV"
-        alCerrar={() => setImportacionAbierta(false)}
+        titulo="Carga masiva de contactos"
+        alCerrar={cerrarImportacion}
         pie={
           <>
-            <Boton variante="secondary" onClick={() => setImportacionAbierta(false)}>
+            <Boton variante="secondary" onClick={cerrarImportacion}>
               Cerrar
             </Boton>
-            <Boton onClick={() => void importarCsv()} cargando={importando} icono="upload">
+            <Boton onClick={() => void importarCsv()} cargando={importando} disabled={!archivoImportacion} icono="upload">
               Importar
             </Boton>
           </>
         }
       >
-        <div className="stack stack--gap">
-          <p>
-            El archivo debe incluir las columnas <strong>campaña</strong>, <strong>telefono</strong>,{" "}
-            <strong>tipo_documento</strong>, <strong>numero_documento</strong>, <strong>nombre_completo</strong>,{" "}
-            <strong>correo</strong>, <strong>direccion</strong> y <strong>observaciones</strong>.
-          </p>
-          <div className="field">
-            <label className="field__label" htmlFor="client-csv">
-              Archivo CSV
-            </label>
+        <div className="upload-files">
+          {/* Zona para elegir o arrastrar el archivo CSV desde el equipo */}
+          <label
+            className={`upload-dropzone${arrastrando ? " upload-dropzone--active" : ""}`}
+            htmlFor="client-csv"
+            onDragOver={alArrastrarSobre}
+            onDragLeave={alSalirArrastre}
+            onDrop={alSoltarArchivo}
+          >
+            <span className="upload-dropzone__icon" aria-hidden="true">
+              <Icono nombre="upload" />
+            </span>
+            <strong className="upload-dropzone__title">Selecciona tu archivo CSV</strong>
+            <span className="upload-dropzone__hint">Haz clic para elegirlo desde tu equipo o arrástralo aquí</span>
+            <span className="upload-dropzone__action">Elegir archivo</span>
             <input
+              ref={refArchivo}
               id="client-csv"
-              className="input input--file"
+              className="visually-hidden"
               type="file"
               accept=".csv,text/csv"
-              onChange={(evento) => setArchivoImportacion(evento.target.files?.[0] ?? null)}
+              onChange={(evento) => seleccionarArchivo(evento.target.files?.[0] ?? null)}
             />
-            {archivoImportacion && <p className="field__hint">Archivo seleccionado: {archivoImportacion.name}</p>}
-          </div>
+          </label>
+
+          {/* Ficha del archivo elegido con opción de quitarlo */}
+          {archivoImportacion ? (
+            <div className="upload-file">
+              <span className="upload-file__icon" aria-hidden="true">
+                <Icono nombre="folder" />
+              </span>
+              <div className="upload-file__info">
+                <strong className="upload-file__name">{archivoImportacion.name}</strong>
+                <span className="upload-file__size">{formatearPeso(archivoImportacion.size)}</span>
+              </div>
+              <button type="button" className="upload-file__remove" aria-label="Quitar archivo" onClick={quitarArchivo}>
+                <Icono nombre="close" />
+              </button>
+            </div>
+          ) : (
+            <p className="upload-files__hint">Formato permitido: .csv</p>
+          )}
+
           {mensajeImportacion && <p className="alert alert--success">{mensajeImportacion}</p>}
           {erroresImportacion.length > 0 && (
             <ul className="form-errors" role="alert">

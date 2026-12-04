@@ -35,6 +35,7 @@ export declare const EsquemaActualizarPerfil: z.ZodObject<{
     telefonoAlternativo: z.ZodPipe<z.ZodUnion<[z.ZodOptional<z.ZodString>, z.ZodLiteral<"">]>, z.ZodTransform<string | undefined, string | undefined>>;
     idBarrio: z.ZodCoercedNumber<unknown>;
     foto: z.ZodPipe<z.ZodOptional<z.ZodString>, z.ZodTransform<string | undefined, string | undefined>>;
+    fotoPosicion: z.ZodPipe<z.ZodOptional<z.ZodString>, z.ZodTransform<string | undefined, string | undefined>>;
 }, z.core.$strip>;
 export type EntradaInicioSesion = z.infer<typeof EsquemaInicioSesion>;
 export type EntradaCierreSesion = z.infer<typeof EsquemaCierreSesion>;

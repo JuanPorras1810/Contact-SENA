@@ -506,6 +506,534 @@
   background: var(--surface-alt);
 }
 
+/* Fondo oscuro del modal de actualización de datos */
+.profile-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 3000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(4, 10, 23, 0.6);
+  backdrop-filter: blur(4px);
+}
+
+/* Tarjeta azul oscura del modal de perfil */
+.profile-modal {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: min(620px, 100%);
+  max-height: calc(100vh - 40px);
+  border: 1px solid #293952;
+  border-radius: var(--radius-lg);
+  background: #192333;
+  color: #ffffff;
+  box-shadow: 0 25px 50px rgba(0, 0, 0, 0.4);
+  overflow: hidden;
+}
+
+/* Encabezado del modal de perfil */
+.profile-modal__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 20px 24px;
+  border-bottom: 1px solid #24324d;
+}
+
+/* Título con icono del modal de perfil */
+.profile-modal__title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.profile-modal__title svg {
+  width: 18px;
+  height: 18px;
+  color: var(--primary);
+}
+
+.profile-modal__title h2 {
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+/* Botón de cierre del modal de perfil */
+.profile-modal__close {
+  color: #8fa0ba;
+}
+
+/* Cuerpo desplazable del modal de perfil */
+.profile-modal__body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 24px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* Campos oscuros dentro del modal de perfil */
+.profile-modal .field__label {
+  color: #adbacf;
+}
+
+.profile-modal .input {
+  background: #0f1724;
+  border-color: #24324d;
+  color: #ffffff;
+}
+
+.profile-modal .input:hover {
+  border-color: #365071;
+}
+
+.profile-modal .input:focus {
+  border-color: var(--primary);
+}
+
+/* Fila con la foto actual y sus acciones */
+.profile-photo {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 16px;
+  border: 1px solid #24324d;
+  border-radius: 14px;
+  background: #0f1724;
+}
+
+/* Círculo con la vista previa de la foto de perfil */
+.profile-photo__preview {
+  position: relative;
+  flex: 0 0 auto;
+  width: 92px;
+  height: 92px;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  border: 2px solid #2c3d59;
+  border-radius: 50%;
+  background: #152238;
+}
+
+/* Iniciales mostradas cuando el perfil no tiene foto */
+.profile-photo__initials {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  color: #8fc5ff;
+  font-size: 30px;
+  font-weight: 700;
+}
+
+/* Textos y botones junto a la vista previa */
+.profile-photo__info {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.profile-photo__title {
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.profile-photo__hint {
+  color: #8fa0ba;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+/* Acciones para agregar, cambiar o quitar la foto */
+.profile-photo__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+/* Botón de agregar o cambiar la foto */
+.profile-photo__button {
+  padding: 9px 16px;
+  border-color: #24324d;
+  background: #24324d;
+  color: #adbacf;
+  font-size: 12px;
+}
+
+.profile-photo__button:hover {
+  border-color: #2c3d59;
+  background: #2c3d59;
+  color: #ffffff;
+}
+
+/* Botón para quitar la foto con icono de papelera */
+.profile-photo__remove {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 16px;
+  border: 1px solid #7f2b38;
+  border-radius: var(--radius-sm);
+  background: #2a1219;
+  color: #ff8a8a;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.18s ease, background 0.18s ease, color 0.18s ease;
+}
+
+.profile-photo__remove:hover {
+  border-color: #a33a4b;
+  background: #3a1720;
+  color: #ffb3b3;
+}
+
+/* Tamaño del icono de papelera */
+.profile-photo__remove-icon {
+  width: 14px;
+  height: 14px;
+}
+
+/* Pantalla completa de ajuste de la foto */
+.profile-crop {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  background: #192333;
+}
+
+/* Encabezado de la pantalla de ajuste */
+.profile-crop__header {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 20px 24px;
+  border-bottom: 1px solid #24324d;
+}
+
+.profile-crop__title {
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.profile-crop__subtitle {
+  margin-top: 4px;
+  color: #8fa0ba;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+/* Cuerpo desplazable de la pantalla de ajuste */
+.profile-crop__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 14px;
+  min-height: 0;
+  padding: 20px 24px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* Pie con las acciones de la pantalla de ajuste */
+.profile-crop__footer {
+  display: flex;
+  flex: 0 0 auto;
+  justify-content: flex-end;
+  gap: 12px;
+  padding: 18px 24px;
+  border-top: 1px solid #24324d;
+  background: #192333;
+}
+
+.profile-crop__footer .button--secondary {
+  background: #24324d;
+  border-color: #24324d;
+  color: #adbacf;
+}
+
+.profile-crop__footer .button--secondary:hover {
+  background: #2c3d59;
+  border-color: #2c3d59;
+  color: #ffffff;
+}
+
+/* Escenario cuadrado del editor de foto de perfil */
+.foto-editor {
+  position: relative;
+  flex: 0 0 auto;
+  width: min(100%, 300px);
+  aspect-ratio: 1 / 1;
+  margin: 0 auto;
+  overflow: hidden;
+  border-radius: 16px;
+  background: #0f1724;
+  box-shadow: inset 0 0 0 1px #24324d;
+  outline: none;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+/* Foco visible del editor al usar el teclado */
+.foto-editor:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--primary);
+}
+
+.foto-editor:active {
+  cursor: grabbing;
+}
+
+/* Foto posicionada dentro del escenario */
+.foto-editor__imagen {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  max-width: none;
+  max-height: none;
+  object-fit: fill;
+  pointer-events: none;
+  user-select: none;
+  opacity: 0;
+  will-change: transform;
+}
+
+/* Muestra la foto cuando se conocen sus dimensiones */
+.foto-editor--cargado .foto-editor__imagen {
+  opacity: 1;
+}
+
+/* Capa recortada de la foto encuadrable */
+.avatar-encuadrado {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 50%;
+}
+
+/* Foto posicionada por el encuadre calculado */
+.avatar-encuadrado img {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  max-width: none;
+  max-height: none;
+  object-fit: fill;
+  pointer-events: none;
+  user-select: none;
+  opacity: 0;
+  will-change: transform;
+}
+
+/* Muestra la foto cuando ya se conocen sus dimensiones */
+.avatar-encuadrado--cargada img {
+  opacity: 1;
+}
+
+/* Variante ancha del editor dentro de la pantalla de ajuste */
+.foto-editor--crop {
+  width: min(100%, 340px, 44vh);
+}
+
+/* Máscara circular que oscurece lo que queda fuera del avatar */
+.foto-editor__mascara {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border: 2px solid rgba(255, 255, 255, 0.85);
+  border-radius: 50%;
+  box-shadow: 0 0 0 9999px rgba(4, 10, 23, 0.6);
+  pointer-events: none;
+}
+
+/* Líneas de la cuadrícula dentro de la máscara */
+.foto-editor__mascara::before,
+.foto-editor__mascara::after {
+  content: "";
+  position: absolute;
+  background: rgba(255, 255, 255, 0.3);
+}
+
+/* Línea vertical central de la cuadrícula */
+.foto-editor__mascara::before {
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 1px;
+}
+
+/* Línea horizontal central de la cuadrícula */
+.foto-editor__mascara::after {
+  top: 50%;
+  right: 0;
+  left: 0;
+  height: 1px;
+}
+
+/* Puntos que acercan o alejan la foto */
+.foto-editor__mango {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  border: 2px solid #ffffff;
+  border-radius: 50%;
+  background: var(--primary);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+  cursor: grab;
+  touch-action: none;
+}
+
+.foto-editor__mango:active {
+  cursor: grabbing;
+}
+
+/* Posición de cada punto sobre la máscara */
+.foto-editor__mango--arriba {
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.foto-editor__mango--derecha {
+  top: 50%;
+  right: 10px;
+  transform: translateY(-50%);
+}
+
+.foto-editor__mango--abajo {
+  bottom: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.foto-editor__mango--izquierda {
+  top: 50%;
+  left: 10px;
+  transform: translateY(-50%);
+}
+
+/* Estado vacío mientras no hay foto seleccionada */
+.foto-editor--vacio {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 24px;
+  cursor: default;
+  text-align: center;
+}
+
+.foto-editor__iniciales {
+  color: #8fc5ff;
+  font-size: 46px;
+  font-weight: 700;
+}
+
+.foto-editor__vacio {
+  max-width: 190px;
+  color: #6c7a93;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+/* Fila con la ayuda del editor y el botón de restablecer */
+.foto-editor__acciones {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.foto-editor__ayuda {
+  color: #6c7a93;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+/* Selector del origen de la foto */
+.photo-source {
+  display: flex;
+  gap: 8px;
+}
+
+.photo-source__option {
+  flex: 1;
+  padding: 9px 12px;
+  border: 1px solid #24324d;
+  border-radius: 8px;
+  background: #0f1724;
+  color: #8fa0ba;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Opción activa del origen de la foto */
+.photo-source__option--active {
+  border-color: var(--primary);
+  background: #152238;
+  color: #ffffff;
+}
+
+/* Botón oscuro de restablecer el encuadre */
+.foto-editor__reiniciar {
+  flex: 0 0 auto;
+  padding: 8px 14px;
+  border-color: #24324d;
+  background: #24324d;
+  color: #adbacf;
+  font-size: 12px;
+}
+
+.foto-editor__reiniciar:hover {
+  border-color: #2c3d59;
+  background: #2c3d59;
+  color: #ffffff;
+}
+
+/* Pie del modal de perfil */
+.profile-modal__footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  padding: 18px 24px;
+  border-top: 1px solid #24324d;
+  background: #192333;
+}
+
+/* Botón secundario oscuro en el pie del perfil */
+.profile-modal__footer .button--secondary {
+  background: #24324d;
+  border-color: #24324d;
+  color: #adbacf;
+}
+
+.profile-modal__footer .button--secondary:hover {
+  background: #2c3d59;
+  border-color: #2c3d59;
+  color: #ffffff;
+}
+
 /* Pestañas de módulo con estilo de botón */
 .tabs {
   display: flex;
@@ -669,31 +1197,6 @@
   outline: none;
 }
 
-/* Rejilla de casillas de selección */
-.checkbox-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
-  gap: 8px;
-  max-height: 220px;
-  padding: 10px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-  background: var(--surface-alt);
-  overflow-y: auto;
-}
-
-.checkbox {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 13px;
-}
-
-.checkbox input {
-  width: 16px;
-  height: 16px;
-  accent-color: var(--primary);
-}
 
 /* Selector de rol en dos opciones */
 .role-switch {

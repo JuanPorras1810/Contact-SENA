@@ -5,7 +5,7 @@ export const listarTipificaciones = async () => consultarFilas(`SELECT t.codTip 
             (SELECT COUNT(*) FROM interaccion i WHERE i.codTipInt = t.codTip) AS conteoUso
      FROM tipificacion t
      INNER JOIN estadoCaso e ON e.idEstCas = t.idEstCasTip
-     ORDER BY t.nomTip, t.codTip`);
+     ORDER BY t.codTip DESC`);
 // Lista los estados de caso disponibles
 export const listarEstadosCaso = async () => consultarFilas("SELECT idEstCas AS id, nomEstCas AS nombre FROM estadoCaso ORDER BY idEstCas");
 // Valida que el estado de caso exista

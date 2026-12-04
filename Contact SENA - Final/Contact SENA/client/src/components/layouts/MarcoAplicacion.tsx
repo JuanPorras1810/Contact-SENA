@@ -1,10 +1,11 @@
 // Dependencias del módulo
-import { useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Navigate, Outlet, useNavigate } from "react-router-dom";
 import type { Rol } from "shared";
 import { useAutenticacion } from "../../context/ContextoAutenticacion";
 import { Icono } from "../ui/Icono";
 import { IndicadorCarga } from "../ui/IndicadorCarga";
+import { SuperposicionPausa } from "../ui/SuperposicionPausa";
 import { ModalPerfil } from "./ModalPerfil";
 import { BarraLateral, type ElementoNavegacion } from "./BarraLateral";
 
@@ -35,18 +36,8 @@ export function MarcoAplicacion({ rol }: { rol: Rol }) {
   const [perfilAbierto, setPerfilAbierto] = useState(false);
   const [pausando, setPausando] = useState(false);
 
-  if (cargando) return <IndicadorCarga etiqueta="Validando sesión" />;
-  if (!usuario) return <Navigate to="/" replace />;
-  if (usuario.rol !== rol) return <Navigate to={rutaInicio} replace />;
-
-  // Cierra la sesión y vuelve al inicio
-  const salirSesion = async (): Promise<void> => {
-    await cerrarSesion();
-    navigate("/", { replace: true });
-  };
-
   // Cambia el estado de pausa y conserva los errores en la consola
-  const cambiarPausa = async (): Promise<void> => {
+  const cambiarPausa = useCallback(async (): Promise<void> => {
     setPausando(true);
     try {
       await alternarPausa();
@@ -55,6 +46,42 @@ export function MarcoAplicacion({ rol }: { rol: Rol }) {
     } finally {
       setPausando(false);
     }
+  }, [alternarPausa]);
+
+  // Referencias estables para la pausa automática por inactividad
+  const refPausado = useRef(pausa.pausado);
+  refPausado.current = pausa.pausado;
+  const refCambiarPausa = useRef(cambiarPausa);
+  refCambiarPausa.current = cambiarPausa;
+
+  // Pausa automática tras cinco minutos de inactividad
+  useEffect(() => {
+    if (!usuario) return;
+    let temporizador: ReturnType<typeof setTimeout> | undefined;
+    // Reinicia el contador ante cualquier actividad del usuario
+    const reiniciar = (): void => {
+      if (temporizador) clearTimeout(temporizador);
+      temporizador = setTimeout(() => {
+        if (!refPausado.current) void refCambiarPausa.current();
+      }, 5 * 60 * 1000);
+    };
+    const eventos = ["mousemove", "mousedown", "keydown", "scroll", "touchstart", "wheel"];
+    eventos.forEach((evento) => window.addEventListener(evento, reiniciar, { passive: true }));
+    reiniciar();
+    return () => {
+      if (temporizador) clearTimeout(temporizador);
+      eventos.forEach((evento) => window.removeEventListener(evento, reiniciar));
+    };
+  }, [usuario]);
+
+  if (cargando) return <IndicadorCarga etiqueta="Validando sesión" />;
+  if (!usuario) return <Navigate to="/" replace />;
+  if (usuario.rol !== rol) return <Navigate to={rutaInicio} replace />;
+
+  // Cierra la sesión y vuelve al inicio
+  const salirSesion = async (): Promise<void> => {
+    await cerrarSesion();
+    navigate("/", { replace: true });
   };
 
   return (
@@ -66,6 +93,7 @@ export function MarcoAplicacion({ rol }: { rol: Rol }) {
         alNavegar={() => setBarraLateralAbierta(false)}
         nombreUsuario={usuario.nombre}
         fotoUsuario={usuario.foto}
+        fotoPosicion={usuario.fotoPosicion}
         pausado={pausa.pausado}
         tiempoPausa={pausa.tiempoPausa}
         pausando={pausando}
@@ -97,6 +125,12 @@ export function MarcoAplicacion({ rol }: { rol: Rol }) {
         </main>
       </div>
       <ModalPerfil abierto={perfilAbierto} alCerrar={() => setPerfilAbierto(false)} />
+      <SuperposicionPausa
+        pausado={pausa.pausado}
+        pausaIniciadaEn={pausa.pausaIniciadaEn}
+        alReanudar={() => void cambiarPausa()}
+        reanudando={pausando}
+      />
     </div>
   );
 }

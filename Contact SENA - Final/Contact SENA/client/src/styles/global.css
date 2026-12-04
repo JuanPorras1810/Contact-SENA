@@ -171,6 +171,7 @@ ul {
 /* Avatar circular con iniciales */
 .avatar {
   display: inline-flex;
+  flex: 0 0 38px;
   align-items: center;
   justify-content: center;
   width: 38px;
@@ -184,9 +185,23 @@ ul {
 }
 
 .avatar--sm {
+  flex-basis: 32px;
   width: 32px;
   height: 32px;
   font-size: 11px;
+}
+
+/* Recorta la foto dentro del avatar circular */
+.avatar--photo {
+  overflow: hidden;
+  padding: 0;
+}
+
+/* Ajusta la foto al tamaño del avatar */
+.avatar--photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 /* Movimiento reducido para usuarios que lo soliciten */

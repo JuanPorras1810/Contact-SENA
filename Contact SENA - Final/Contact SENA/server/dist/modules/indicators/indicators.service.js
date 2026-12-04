@@ -13,7 +13,7 @@ export const obtenerIndicadores = async (query) => {
     }
     // Compone la cláusula de filtros
     const donde = condiciones.length ? `WHERE ${condiciones.join(" AND ")}` : "";
-    const filas = await consultarFilas(`SELECT i.fecInt AS fecha, a.idAge AS idAgente, a.nomAge AS agente,
+    const filas = await consultarFilas(`SELECT i.fecInt AS fecha, a.idAge AS idAgente, a.nomAge AS agente, a.fotAge AS fotoAgente,
             COUNT(i.codInt) AS llamadas,
             SUM(e.nomEstCas IN ('Efectivo', 'En proceso')) AS contactos,
             SUM(e.nomEstCas = 'Efectivo') AS efectivas,
@@ -36,7 +36,7 @@ export const obtenerIndicadores = async (query) => {
      INNER JOIN tipificacion stateTip ON stateTip.codTip = i.codTipInt
      INNER JOIN estadoCaso e ON e.idEstCas = stateTip.idEstCasTip
      ${donde}
-     GROUP BY i.fecInt, a.idAge, a.nomAge
+     GROUP BY i.fecInt, a.idAge, a.nomAge, a.fotAge
      ORDER BY i.fecInt DESC, a.nomAge`, params);
     // Consulta las tipificaciones del rango
     const tipificaciones = await consultarFilas(`SELECT i.fecInt AS fecha, a.idAge AS idAgente, t.nomTip AS nombre,
